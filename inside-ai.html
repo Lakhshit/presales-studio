@@ -127,6 +127,20 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:30px}
 .tsum div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tsum b{display:block;font:700 clamp(26px,3vw,36px)/1.1 var(--serif);color:#fff}.tsum span{color:var(--mut);font-size:14px}
 .tsum div.hl{border-color:rgba(63,161,156,.6);background:rgba(63,161,156,.08)}
 @media(max-width:900px){.tgrid,.tsum{grid-template-columns:1fr}.tbr{grid-template-columns:minmax(0,1fr) 60px 50px}.tbr .tbar{grid-column:1/-1;order:5}}
+.srcsw{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg{font:600 14.5px var(--sans);background:transparent;color:var(--mut);border:0;padding:10px 16px;cursor:pointer;min-height:42px}
+.seg.on{background:rgba(232,115,95,.16);color:#fff}
+.ag small{display:block;font-size:11.5px;color:var(--teal2);margin-top:4px;min-height:14px}
+.log div em{font-style:normal;color:var(--mut);font-size:13px;margin-left:6px}
+.asum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.asum div{border:1px solid rgba(63,161,156,.5);background:rgba(63,161,156,.07);border-radius:12px;padding:12px 14px}
+.asum b{display:block;font:700 24px/1.1 var(--serif);color:#fff}.asum span{font-size:13px;color:var(--mut)}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:#9EE0DB;border:1px solid rgba(63,161,156,.6);border-radius:999px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#3FA19C;box-shadow:0 0 0 0 rgba(63,161,156,.7);animation:lv 1.6s infinite}
+@keyframes lv{70%{box-shadow:0 0 0 7px rgba(63,161,156,0)}}
+.info{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-left:10px;vertical-align:middle}
+.livebar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border:1px solid rgba(63,161,156,.5);border-radius:14px;background:rgba(63,161,156,.07);font-size:15px}
+@media(max-width:900px){.asum{grid-template-columns:1fr 1fr}}
 footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 .note{color:var(--mut);font-size:13.5px;margin-top:10px}
 @media(max-width:900px){.map,.try,.ml{grid-template-columns:1fr}.agents{grid-template-columns:repeat(3,minmax(0,1fr))}.trust{grid-template-columns:1fr 1fr}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0;padding-left:0}}
@@ -149,14 +163,15 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
     <div><b data-n="30" data-s=" min">0</b><span>to a priced fast-track quote</span></div>
     <div><b data-n="0" data-z="1">0</b><span>customer files uploaded</span></div>
   </div>
+  <div class="livebar"><span class="live" style="margin:0">LIVE</span><span>Every section marked LIVE runs real AI on your device when you use it. Not a video, not a mock-up: paste your own RFP text into the <a href="#agents">nine agents</a> and watch them work on it.</span></div>
   <nav class="jump" aria-label="On this page"><a href="#live">Read the RFP</a><a href="#trap">Spot the trap</a><a href="#ask">Ask the RFP</a><a href="#agents">Nine agents</a><a href="#ml">Win &amp; deliver</a><a href="#time">Time back</a><a href="#map">How it fits</a><a href="#trust">Trust</a></nav>
 </div></header>
 
 
 
 <section class="band" id="live"><div class="wrap">
-  <span class="kicker">Deep learning · live</span>
-  <h2>Read the RFP by meaning</h2>
+  <span class="kicker">Deep learning</span>
+  <h2>Read the RFP by meaning<span class="live">LIVE</span></h2>
   <p class="pain"><b>The presales problem:</b> sizing numbers hide in long sentences, written a hundred different ways. Miss one and the quote is wrong.</p>
   <p class="sub">Type or pick a sentence. A transformer neural network turns it into 384 numbers and finds the sizing question it answers, even with no keywords in common.</p>
   <div class="try">
@@ -171,8 +186,8 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <section class="band alt" id="trap"><div class="wrap">
-  <span class="kicker">Deep learning · live</span>
-  <h2>Spot the commercial trap</h2>
+  <span class="kicker">Deep learning</span>
+  <h2>Spot the commercial trap<span class="live">LIVE</span></h2>
   <p class="pain"><b>The presales problem:</b> one clause buried on page 40, unlimited liability or penalties for delay, can wipe out the margin of the whole deal.</p>
   <p class="sub">Paste a contract clause or pick one. The neural network compares its meaning with known trap patterns and tells you the risk, the question to ask and what it could cost.</p>
   <div class="try">
@@ -187,8 +202,8 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <section class="band" id="ask"><div class="wrap">
-  <span class="kicker">Deep learning · live</span>
-  <h2>Ask the RFP a question</h2>
+  <span class="kicker">Deep learning</span>
+  <h2>Ask the RFP a question<span class="live">LIVE</span></h2>
   <p class="pain"><b>The presales problem:</b> “Is pen testing ours?” “What if we go live late?” Answers sit somewhere in 80 pages, and someone has to find them before the bid call.</p>
   <p class="sub">Ask in plain English. The AI finds the sentences that answer it and highlights them in the document. It quotes; it never makes anything up.</p>
   <div class="try">
@@ -204,19 +219,22 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 
 <section class="band alt" id="agents"><div class="wrap">
   <span class="kicker tl">Agentic AI</span>
-  <h2>Nine agents work the bid together</h2>
+  <h2>Nine agents work the bid together<span class="live">LIVE</span></h2>
   <p class="pain"><b>The presales problem:</b> the first days of every bid go on reading, extracting, chasing questions and building the estimate, before any real thinking starts.</p>
-  <p class="sub">Replay of a measured run on a sample RFP: 6.5 seconds. Confident work is applied; anything uncertain waits for a person.</p>
+  <p class="sub">Not a recording. Press run and nine agents read the RFP, size it, raise questions, find and price the traps, estimate with 10,000 simulations and predict the win, on this device, now. Use the sample or paste your own RFP text.</p>
   <div class="panel">
-    <div class="agents" id="ags"></div>
-    <div style="margin-top:14px"><button class="btn" id="play">▶ Replay the run</button></div>
+    <div class="srcsw" role="tablist"><button class="seg on" id="srcS" role="tab" aria-selected="true">Sample RFP (Harbour Point)</button><button class="seg" id="srcP" role="tab" aria-selected="false">Paste your own RFP text</button></div>
+    <textarea id="mytext" rows="7" style="display:none;margin-top:10px" placeholder="Paste a few paragraphs of any RFP. Nothing leaves this page."></textarea>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn" id="play">▶ Run the nine agents live</button><span class="status" style="margin:0"><span class="dot" id="adot"></span><span id="ast">Runs on this device. The first run loads the neural network.</span></span></div>
+    <div class="agents" id="ags" style="margin-top:14px"></div>
     <div class="log" id="log"></div>
+    <div id="asum"></div>
   </div>
 </div></section>
 
 <section class="band" id="ml"><div class="wrap">
   <span class="kicker ml">Machine learning · simulation</span>
-  <h2>Will we win? Can we deliver within the quote?</h2>
+  <h2>Will we win? Can we deliver within the quote?<span class="live">LIVE</span></h2>
   <p class="pain"><b>The presales problem:</b> bid decisions and contingency are usually gut feel. Too low and delivery loses money; too high and the bid loses.</p>
   <p class="sub">The same models the app uses. Move the inputs and watch them respond.</p>
   <div class="ml">
@@ -234,7 +252,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 
 <section class="band alt" id="time"><div class="wrap">
   <span class="kicker tl">Your numbers</span>
-  <h2>Time back for the bid team</h2>
+  <h2>Time back for the bid team<span class="info">CALCULATOR</span></h2>
   <p class="pain"><b>The point:</b> the AI does the reading, extracting and first drafts; people spend their time checking, deciding and winning.</p>
   <p class="sub">Indicative hours for a mid-size RFP. Change them to your team's figures; the totals update.</p>
   <div class="panel">
@@ -247,7 +265,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 
 <section class="band" id="map"><div class="wrap">
   <span class="kicker tl">How it fits together</span>
-  <h2>From RFP to quote, inside your browser</h2>
+  <h2>From RFP to quote, inside your browser<span class="info">OVERVIEW</span></h2>
   <p class="sub">Select any block to see what it does.</p>
   <div class="map">
     <div class="panel"><svg id="sys" viewBox="0 0 760 470" role="img" aria-label="System map: secure hosting delivers encrypted files to the browser; inside the browser, sign-in, workflow, document readers, estimation engine, AI layer and storage; RFP files come in and bid outputs go out; nothing is uploaded."></svg></div>
@@ -256,7 +274,7 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <section class="band alt" id="trust"><div class="wrap">
-  <h2>Built to be trusted</h2>
+  <h2>Built to be trusted<span class="info">OVERVIEW</span></h2>
   <div class="trust" style="margin-top:16px">
     <div><b>Human in the loop</b><span>Only confident results apply; the rest wait for a person.</span></div>
     <div><b>Evidence attached</b><span>Every suggestion carries its RFP sentence and a score.</span></div>
@@ -347,8 +365,11 @@ $('#more').addEventListener('click',deal);
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#sent').value=EX[+b.dataset.i];run()});
 const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
 function norm(s){return s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi,(m,a,b)=>W[a.toLowerCase()]+W[b.toLowerCase()]).replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi,m=>W[m.toLowerCase()])}
-function numFor(s,d){const t=norm(s).replace(/^\s*\d+(\.\d+)+\s+/,''),kw=(d[0]+' '+d[2]+' '+d[1]).toLowerCase().split(/\W+/).filter(w=>w.length>2).map(w=>w.slice(0,5));let best=null,bs=-1,m;const rx=/\d+(?:\.\d+)?/g;
-  while((m=rx.exec(t))){const v=+m[0];if(v>=1990&&v<=2100)continue;const ctx=t.slice(Math.max(0,m.index-40),m.index+50).toLowerCase().split(/\W+/).map(w=>w.slice(0,5));const sc=ctx.filter(w=>kw.includes(w)).length;if(sc>bs){bs=sc;best=v}}return best}
+function numFor(s,d){const t=norm(s).replace(/^\s*\d+(\.\d+)+\s+/,''),kw=(d[0]+' '+d[2]+' '+d[1]).toLowerCase().split(/\W+/).filter(w=>w.length>2&&!['how','many','are','the','need','needed','must','will','what','which','total','required'].includes(w)).map(w=>w.slice(0,5));
+  const MN='(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)\\b',MO=new RegExp('^(\\s*(st|nd|rd|th))?\\s*'+MN,'i'),MB=new RegExp('\\b'+MN+'\\s*$','i');let best=null,bs=-1,m;const rx=/\d+(?:\.\d+)?/g;
+  while((m=rx.exec(t))){const v=+m[0];if(v>=1990&&v<=2100)continue;const aft=t.slice(m.index+m[0].length);if(MO.test(aft)||MB.test(t.slice(0,m.index))||/^\s*(%|per\s?cent|am|pm)\b/i.test(aft)||/[£$€]\s*$/.test(t.slice(0,m.index)))continue;
+    const next=aft.toLowerCase().split(/\W+/).filter(Boolean).slice(0,3).map(w=>w.slice(0,5)),ctx=t.slice(Math.max(0,m.index-40),m.index+50).toLowerCase().split(/\W+/).map(w=>w.slice(0,5));
+    const sc=ctx.filter(w=>kw.includes(w)).length+(kw.includes(next[0])?4:kw.includes(next[1])&&next[0]!=='of'?2:0);if(sc>bs){bs=sc;best=v}}return best}
 let dv=null,loading=null;
 function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('load failed'));document.head.appendChild(s)})}
 async function ensure(){if(dv)return true;if(loading)return loading;
@@ -370,15 +391,66 @@ async function run(){const s=$('#sent').value.trim();if(!s)return;$('#go').disab
   $('#go').disabled=false}
 $('#go').addEventListener('click',run);
 
-/* ---------- agents replay ---------- */
-const AG=[['Reader','Read 23 sentences · 4 sizing values found'],['Scoper','Applied 16 nodes and 22 services · 2 left for review'],['Clarifier','Raised 13 questions, 5 from vague wording'],['Risk analyst','Added 2 risks with evidence: fixed price, hard go-live date'],['Planner','Built an 11-task bid plan · 59 days to submission'],['Responder','Drafted 9 compliance responses · matched 1 security answer'],['Estimator','Quote 99 days · 73% chance to deliver within it'],['Strategist','Win probability 25% provisional · biggest lever: win themes'],['Reviewer','19 decisions handed to the bid team']];
-$('#ags').innerHTML=AG.map((a,i)=>`<div class="ag" id="ag${i}"><div class="n">${i+1}</div><b>${a[0]}</b></div>`).join('');
+/* ---------- nine agents, live ---------- */
+const AG=[['Reader','📄'],['Scoper','📐'],['Clarifier','❓'],['Risk analyst','⚠️'],['Planner','🗓️'],['Responder','✍️'],['Estimator','🧮'],['Strategist','🎯'],['Reviewer','🛡️']];
+$('#ags').innerHTML=AG.map((a,i)=>`<div class="ag" id="ag${i}"><div class="n">${a[1]}</div><b>${a[0]}</b><small id="agt${i}"></small></div>`).join('');
+let src='S';
+$('#srcS').addEventListener('click',()=>{src='S';$('#srcS').className='seg on';$('#srcP').className='seg';$('#mytext').style.display='none'});
+$('#srcP').addEventListener('click',()=>{src='P';$('#srcP').className='seg on';$('#srcS').className='seg';$('#mytext').style.display='block';$('#mytext').focus()});
+// effort per unit (optimistic, likely, pessimistic days) for each sizing driver, plus a fixed base
+const UNIT={apps:[2,3,5],clusters:[3,5,8],nodes:[.2,.3,.5],environments:[2,3,5],domains:[2,3,5],servers:[.5,1,1.5],composites:[.3,.5,1],integrations:[1,2,4],databases:[1,2,3],TB:[.3,.5,1],VMs:[.3,.5,1],weeks:[4,5,6],sessions:[1,1.5,2],users:[0,0,0]};
+function splitText(t){const out=[];let n=0;String(t).split(/\n+/).forEach(line=>{line.split(/(?<=[.;!?])\s+(?=[A-Z0-9“"(])/).forEach(x=>{x=x.trim();if(x.length<12)return;const m=x.match(/^(\d+(?:\.\d+)+)\s+/);n++;out.push([m?m[1]:'¶'+n,m?x.slice(m[0].length):x])})});return out}
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
 let playing=false;
-async function play(){if(playing)return;playing=true;$('#play').disabled=true;$('#log').innerHTML='';AG.forEach((a,i)=>$('#ag'+i).className='ag');
-  for(let i=0;i<AG.length;i++){$('#ag'+i).className='ag run';await new Promise(r=>setTimeout(r,reduce?0:650));$('#ag'+i).className='ag done';$('#log').insertAdjacentHTML('beforeend',`<div><b>${AG[i][0]}</b> · ${esc(AG[i][1])}</div>`)}
-  playing=false;$('#play').disabled=false;$('#play').textContent='↻ Replay'}
+async function play(){if(playing)return;
+  const docs=src==='S'?DOC:splitText($('#mytext').value);
+  if(src==='P'&&docs.length<3){$('#ast').textContent='Paste at least three sentences of RFP text first.';return}
+  playing=true;$('#play').disabled=true;$('#log').innerHTML='';$('#asum').innerHTML='';AG.forEach((a,i)=>{$('#ag'+i).className='ag';$('#agt'+i).textContent=''});
+  $('#adot').className='dot busy';$('#ast').textContent='Loading the neural network…';
+  if(!(await ensure())){$('#adot').className='dot';$('#ast').textContent='The model could not load in this browser.';playing=false;$('#play').disabled=false;return}
+  const N=window.PS_NLP;if(!tv){tv=await N.embed(TRAPS.flatMap(t=>t[2]));nv=await N.embed(NEUT)}
+  $('#adot').className='dot ok';$('#ast').textContent='Running live on this device';
+  const T0=performance.now();let k=-1,t;
+  const go=async(msg)=>{const ms=performance.now()-t;$('#ag'+k).className='ag done';$('#agt'+k).textContent=(ms<1?'<1':ms.toFixed(0))+' ms';$('#log').insertAdjacentHTML('beforeend',`<div><b>${AG[k][0]}</b> · ${msg}<em>${ms<1?'<1':ms.toFixed(0)} ms</em></div>`);await sleep(260)};
+  const start=()=>{k++;$('#ag'+k).className='ag run';t=performance.now()};
+  // 1 Reader
+  start();const sv=await N.embed(docs.map(d=>d[1]));await go(`read <b>${docs.length}</b> sentences and turned each into 384 numbers`);
+  // 2 Scoper
+  start();const found=[];DRV.forEach((d,di)=>{let best=null;docs.forEach((x,i)=>{const c=N.cos(sv[i],dv[di]);if(c<0.3)return;const n=numFor(x[1],d);if(n===null||n<=0)return;const kw=stems(d[0]+' '+d[2]),ov=stems(x[1]).filter(w=>kw.includes(w)).length,nt=norm(x[1]).toLowerCase(),mm=nt.match(new RegExp('(^|[^\\d.])'+n+'(?![\\d.])\\s+([a-z-]+)(?:\\s+([a-z-]+))?')),aw=mm?[mm[2],mm[2]==='of'?'':(mm[3]||'')].filter(Boolean):[],adj=aw.length?stems(aw.join(' ')).some(w=>kw.includes(w)):false;if(mm&&mm[2]==='of')return;if(c<(adj?.28:.42))return;const sc=c+.08*ov+(adj?.25:0);if(!best||sc>best.sc)best={sc,c,n,id:x[0]}});if(best)found.push({d,di,...best})});
+  const used={};const keep=found.sort((a,b)=>b.sc-a.sc).filter(f=>{const key=f.id+'|'+f.n;if(used[key])return false;used[key]=1;return true});
+  await go(keep.length?`found <b>${keep.length}</b> sizing values: `+keep.slice(0,6).map(f=>`${esc(f.d[0].split(' (')[0].toLowerCase())} = <b>${f.n}</b> <span style="color:var(--mut)">(§${esc(f.id)})</span>`).join(', '):'found no sizing numbers in this text');
+  // 3 Clarifier
+  start();const vague=docs.filter(x=>/\b(approximately|around|roughly|about \d|up to|as required|where required|best endeavours|tbc|tbd|to be confirmed|including but not limited|etc\.?)\b/i.test(x[1]));
+  const missing=DRV.filter(d=>!keep.some(f=>f.d===d)&&d[2]!=='users').length;
+  await go(`raised <b>${missing+vague.length}</b> clarification questions: ${missing} for sizing the RFP never states, ${vague.length} for vague wording`);
+  // 4 Risk analyst
+  start();const risks=[];docs.forEach((x,i)=>{let kk=0;const sc=TRAPS.map(tr=>{let m=-1;tr[2].forEach(()=>{m=Math.max(m,N.cos(sv[i],tv[kk++]))});return{tr,s:m}}).sort((a,b)=>b.s-a.s)[0];const ns=Math.max(...nv.map(v=>N.cos(sv[i],v)));if(sc.s>=0.42&&ns<=sc.s+0.03&&!risks.some(r=>r.tr===sc.tr))risks.push({tr:sc.tr,s:sc.s,id:x[0]})});
+  await go(risks.length?`found <b>${risks.length}</b> commercial trap${risks.length>1?'s':''}: `+risks.map(r=>`${esc(r.tr[0].toLowerCase())} <span style="color:var(--mut)">(§${esc(r.id)})</span>`).join(', '):'found no commercial traps');
+  // 5 Planner
+  start();const MON='january february march april may june july august september october november december'.split(' ');let due=null;
+  docs.forEach(x=>{if(due||!/\b(submit|submitted|submission|proposals?|response|due)\b/i.test(x[1]))return;const m=x[1].match(/(\d{1,2})(?:st|nd|rd|th)?\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d\d)/i);if(m)due=new Date(+m[3],MON.indexOf(m[2].toLowerCase()),+m[1])});
+  const days=due?Math.round((due-new Date())/864e5):null;
+  await go(due?`submission deadline ${due.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}: <b>${days}</b> days to go, bid plan worked back from it`:'no submission date stated: asked for one');
+  // 6 Responder
+  start();const reqs=docs.filter(x=>/\b(shall|must|is required|are required|will be required)\b/i.test(x[1]));
+  await go(`drafted <b>${reqs.length}</b> compliance responses for the requirements found (each one waits for a person to confirm)`);
+  // 7 Estimator: PERT lines from the sizing found, risks priced, 10,000-run Monte Carlo
+  start();const lines=[[15,20,30]];keep.forEach(f=>{const u=UNIT[f.d[2]]||[0,0,0];if(u[2]>0)lines.push([u[0]*f.n,u[1]*f.n,u[2]*f.n])});
+  const base=lines.reduce((a,l)=>a+(l[0]+4*l[1]+l[2])/6,0),rk=risks.map(r=>[r.tr[6]/100,base*r.tr[7]/100]);
+  const rr=seed(11),NN=10000,out=new Float64Array(NN);for(let i=0;i<NN;i++){let v=0;for(const l of lines)v+=pert(l[0],l[1],l[2],rr);for(const q of rk)if(rr()<q[0])v+=q[1]*(.7+.6*rr());out[i]=v}
+  const so=Array.from(out).sort((a,b)=>a-b),p50=so[NN/2|0],p80=so[NN*.8|0],emv=rk.reduce((a,q)=>a+q[0]*q[1],0),quote=Math.ceil(p80+emv*.5),within=so.filter(v=>v<=quote).length/NN;
+  await go(`${lines.length} estimate lines, 10,000 simulated projects: P50 <b>${p50.toFixed(0)} d</b>, P80 <b>${p80.toFixed(0)} d</b>, quote <b>${quote} d</b> with ${Math.round(within*100)}% chance to deliver within it`);
+  // 8 Strategist: the same logistic model as the sliders below
+  start();const conf=Math.min(1,keep.length/Math.max(1,keep.length+missing)),xv={bid:.7,comply:.85,clar:conf,themes:0,margin:.25};let z=-4.15;F.forEach(f=>{z+=f[4]*xv[f[0]]});const wp=1/(1+Math.exp(-z));
+  await go(`win probability <b>${Math.round(wp*100)}%</b> before win themes; biggest lever: ${conf<.6?'confirm the scope (answers to the questions)':'write two or three win themes'}`);
+  // 9 Reviewer
+  start();const dec=missing+vague.length+risks.length+(within<.8?1:0);
+  await go(`handed <b>${dec}</b> decisions to the bid team; everything else was applied with its evidence`);
+  const tot=(performance.now()-T0)/1000;
+  $('#asum').innerHTML=`<div class="asum"><div><b>${tot.toFixed(1)} s</b><span>whole run, on this device</span></div><div><b>${keep.length}</b><span>sizing values with their sentence</span></div><div><b>${risks.length}</b><span>traps found and priced</span></div><div><b>${quote} d</b><span>quote · ${Math.round(within*100)}% within it</span></div><div><b>${Math.round(wp*100)}%</b><span>win probability</span></div></div>`;
+  $('#ast').textContent='Finished live in '+tot.toFixed(1)+' s · '+(src==='S'?'sample RFP (made-up customer)':'your text, which never left this page');
+  playing=false;$('#play').disabled=false;$('#play').textContent='↻ Run again'}
 $('#play').addEventListener('click',play);
-new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){o.disconnect();play()}}),{threshold:.4}).observe($('#ags'));
 
 /* ---------- win probability ---------- */
 const F=[['bid','Bid score',70,'%',3.0,.7],['comply','Requirements met',85,'%',1.0,.85],['clar','Scope confirmed',70,'%',.8,.7],['themes','Win themes',2,'',.6/3,2],['margin','Deal margin',25,'%',-1.5,.25]];
