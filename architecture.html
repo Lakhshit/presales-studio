@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presales Studio Architecture</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering reference: precise, calm, decisions first.
+   IDEA: a system blueprint, with one boundary line around the browser that customer data never crosses.
+   PICTURE: the system diagram with that boundary, then the AI pipeline and the agent chain.
+   COLOUR and TYPE: warm charcoal first screen, white below; brand red marks the boundary and blocked egress, teal marks data that stays; Inter Tight + Inter.
+   LAYOUT: finding and figures across the top, wide diagram, then ruled sections with tables. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121010);--ink:light-dark(#1d1a19,#ece6e3);--mut:light-dark(#625b58,#a69d99);--line:light-dark(#e6e0dc,#2f2a28);--soft:light-dark(#f7f4f2,#1b1817);--red:#C74634;--teal:light-dark(#237f7a,#5cc2bc);--gold:light-dark(#9a6b12,#e0b45a);--hero:#1c1716;--heroink:#f3ece8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:8px 0;max-width:72ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--hero);color:var(--heroink)}
+.hero p{color:#cfc6c2;font-size:17px}
+.hero .by{color:#ff8f7d;font-weight:600;font-size:14px;margin-bottom:14px}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid #3a3230;border-bottom:1px solid #3a3230;margin:24px 0}
+.figs div{padding:14px 12px;border-left:1px solid #3a3230}.figs div:first-child{border-left:0;padding-left:0}
+.figs b{display:block;font:700 clamp(22px,2.4vw,30px)/1.1 "Inter Tight",sans-serif;color:#fff}
+.figs span{font-size:13px;color:#b9afab}
+.dia{background:#241e1c;border:1px solid #3a3230;border-radius:16px;padding:clamp(10px,2vw,22px);color:#efe8e4;margin:0}
+.dia svg,.lt svg{width:100%;height:auto;display:block}
+figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:90ch}
+.hero figcaption{color:#b9afab}
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red);color:var(--red);outline:none}
+section{border-bottom:1px solid var(--line)}
+.lt{border:1px solid var(--line);border-radius:16px;padding:clamp(10px,2vw,22px);background:var(--soft);margin:16px 0 0;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.lead{font-size:18px;color:var(--ink)}
+.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 10px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
+td b{font-weight:600}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.box.stay{border-color:var(--teal)}.box.leave{border-color:var(--red)}
+.box h3{margin-top:0}
+.box ul{margin:6px 0 0;padding-left:18px}.box li{margin:4px 0}
+.k{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.k.dl{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.k.ml{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
+.k.sim{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
+footer{color:var(--mut);font-size:13.5px}
+.note{font-size:13.5px;color:var(--mut)}
+@media(max-width:900px){.two{grid-template-columns:1fr}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs div:nth-child(4){border-left:0;padding-left:0}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div{border-left:0;padding-left:0}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:fl 1.6s linear infinite}@keyframes fl{to{stroke-dashoffset:-24}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div class="by"><a href="/" style="color:inherit;text-decoration:none">Presales Studio by Lakhshit</a> · architecture reference · December 2026</div>
+  <h1>All of the AI runs inside the browser: no application server, and customer documents never leave the device</h1>
+  <p>Presales Studio is a static web application. A transformer neural network, nine cooperating agents, two machine-learning models and a Monte Carlo engine all execute on the user's own machine. The hosting only serves encrypted files.</p>
+  <div class="figs">
+    <div><b>0</b><span>application servers or AI APIs</span></div>
+    <div><b>22M</b><span>parameters in the on-device transformer</span></div>
+    <div><b>9</b><span>agents in the Bid Autopilot</span></div>
+    <div><b>10,000</b><span>Monte Carlo runs per estimate</span></div>
+    <div><b>~7 s</b><span>full autopilot run on a sample RFP</span></div>
+  </div>
+  <figure class="dia">
+    <svg viewBox="0 0 1100 560" role="img" aria-label="System diagram: static hosting serves encrypted files to the browser; RFP files go in and bid outputs come out of the browser; nothing is uploaded to any server.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+        <marker id="art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5cc2bc"/></marker>
+      </defs>
+      <g font-family="Inter,sans-serif" font-size="12.5" fill="currentColor">
+        <!-- hosting -->
+        <rect x="360" y="8" width="380" height="58" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+        <text x="550" y="32" text-anchor="middle" font-weight="600" font-size="14">GitHub Pages · presales.lakhshit.in</text>
+        <text x="550" y="51" text-anchor="middle" opacity=".7">landing, login, encrypted app, wrapped keys, AI model</text>
+        <line x1="550" y1="66" x2="550" y2="104" stroke="currentColor" stroke-opacity=".6" marker-end="url(#ar)"/>
+        <text x="540" y="90" text-anchor="end" opacity=".75">static files over HTTPS · model cached after first load</text>
+        <!-- blocked egress -->
+        <rect x="905" y="8" width="180" height="58" rx="10" fill="none" stroke="#e8735f" stroke-dasharray="5 4"/>
+        <text x="995" y="32" text-anchor="middle" font-weight="600">Any server or AI API</text>
+        <text x="995" y="51" text-anchor="middle" opacity=".7">not used</text>
+        <line x1="852" y1="128" x2="950" y2="70" stroke="#e8735f" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <g stroke="#e8735f" stroke-width="3"><line x1="892" y1="95" x2="910" y2="113"/><line x1="910" y1="95" x2="892" y2="113"/></g>
+        <text x="922" y="112" fill="#ff8f7d" font-weight="600">no upload of RFPs or bids</text>
+        <!-- browser boundary -->
+        <rect x="250" y="108" width="600" height="440" rx="18" fill="none" stroke="#e8735f" stroke-width="2"/>
+        <text x="270" y="134" font-weight="700" font-size="14" fill="#ff8f7d">User's browser: the data boundary</text>
+        <!-- row 1 -->
+        <rect x="272" y="148" width="556" height="48" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="290" y="168" font-weight="600">Sign-in and decryption</text>
+        <text x="290" y="186" opacity=".75">PBKDF2-SHA256 unwraps the key · AES-256-GCM decrypts the app in memory · 3 roles</text>
+        <!-- row 2 -->
+        <rect x="272" y="208" width="556" height="48" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="290" y="228" font-weight="600">18-step bid workflow</text>
+        <text x="290" y="246" opacity=".75">Qualify → Understand → Solution → Estimate → Price → Govern → Close</text>
+        <!-- row 3 three boxes -->
+        <rect x="272" y="268" width="170" height="134" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="286" y="290" font-weight="600">Document readers</text>
+        <text x="286" y="310" opacity=".75">pdf.js · Mammoth</text><text x="286" y="327" opacity=".75">SheetJS · plain text</text>
+        <text x="286" y="352" opacity=".75">requirements and</text><text x="286" y="369" opacity=".75">sizing rules</text>
+        <rect x="455" y="268" width="170" height="134" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
+        <text x="469" y="290" font-weight="600">Estimation engine</text>
+        <text x="469" y="310" opacity=".75">WBS × PERT, P50/P80</text><text x="469" y="327" opacity=".75">risk reserve (EMV)</text>
+        <text x="469" y="344" opacity=".75">rates, margin, approval</text><text x="469" y="361" opacity=".75">schedule and staffing</text><text x="469" y="378" opacity=".75">220 activities</text>
+        <rect x="638" y="268" width="190" height="134" rx="9" fill="#e8735f" fill-opacity=".12" stroke="#e8735f"/>
+        <text x="652" y="290" font-weight="700">AI layer</text>
+        <text x="652" y="310" opacity=".85">ONNX Runtime · WASM</text><text x="652" y="327" opacity=".85">MiniLM transformer</text>
+        <text x="652" y="344" opacity=".85">9-agent Bid Autopilot</text><text x="652" y="361" opacity=".85">Bayesian win model</text><text x="652" y="378" opacity=".85">calibration · Monte Carlo</text>
+        <!-- row 4 storage -->
+        <rect x="272" y="414" width="556" height="58" rx="9" fill="#5cc2bc" fill-opacity=".1" stroke="#5cc2bc"/>
+        <text x="290" y="436" font-weight="600">On-device storage</text>
+        <text x="290" y="456" opacity=".8">bids and AI audit trail (localStorage) · model files (Cache Storage) · project export / import (.json)</text>
+        <!-- arrows inside -->
+        <g stroke="#5cc2bc" stroke-width="1.5" fill="none"><path class="flow" d="M357 402v12"/><path class="flow" d="M540 402v12"/><path class="flow" d="M733 402v12"/></g>
+        <text x="272" y="500" opacity=".7">Everything inside this line runs on the user's machine.</text>
+        <text x="272" y="520" opacity=".7">Bids are shared between people as an exported project file, by choice.</text>
+        <!-- inputs -->
+        <text x="20" y="190" font-weight="700" font-size="14">Inputs</text>
+        <rect x="20" y="202" width="200" height="70" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+        <text x="36" y="226" font-weight="600">RFP documents</text><text x="36" y="246" opacity=".75">PDF · Word · Excel · text</text><text x="36" y="263" opacity=".75">dropped into the page</text>
+        <rect x="20" y="290" width="200" height="70" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+        <text x="36" y="314" font-weight="600">Bid team</text><text x="36" y="334" opacity=".75">Presales · Reviewer</text><text x="36" y="351" opacity=".75">Admin approvals</text>
+        <path class="flow" d="M220 237H266" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
+        <path class="flow" d="M220 325H266" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
+        <!-- outputs -->
+        <text x="880" y="190" font-weight="700" font-size="14">Outputs</text>
+        <g>
+          <rect x="880" y="202" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="223" font-weight="600">SAE workbook (.xlsx)</text><text x="896" y="241" opacity=".75">15 sheets, live formulas</text>
+          <rect x="880" y="262" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="283" font-weight="600">Proposal</text><text x="896" y="301" opacity=".75">PDF · Word</text>
+          <rect x="880" y="322" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="343" font-weight="600">Handover pack</text><text x="896" y="361" opacity=".75">sold baseline for delivery</text>
+          <rect x="880" y="382" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="403" font-weight="600">Project file (.json)</text><text x="896" y="421" opacity=".75">backup, review, sharing</text>
+        </g>
+        <path class="flow" d="M850 300H874" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
+      </g>
+    </svg>
+    <figcaption>System view. The only network traffic is the download of static files from the host. RFPs, estimates and prices stay inside the browser boundary (red). Teal arrows show data moving on the device.</figcaption>
+  </figure>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#ai">AI pipeline</a><a href="#agents">Bid Autopilot</a><a href="#models">Models</a><a href="#security">Data and security</a><a href="#rai">Responsible AI</a><a href="#stack">Technology</a><a href="#limits">Limits and roadmap</a>
+</nav>
+
+<section class="band" id="ai"><div class="wrap">
+  <h2>One neural encoder powers every language feature</h2>
+  <p class="lead">Every sentence of the RFP is turned into a 384-number meaning vector by the transformer. Features compare meanings rather than keywords, and every result passes a confidence gate before it touches the bid.</p>
+  <figure class="lt">
+    <svg viewBox="0 0 1100 330" role="img" aria-label="AI pipeline: RFP text is split into sentences, encoded by the transformer, used by six capabilities, filtered by a confidence gate that applies or queues for a person, written to the bid and audit trail, and feedback tunes the gate.">
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-family="Inter,sans-serif" font-size="12.5" fill="currentColor">
+        <rect x="10" y="130" width="120" height="60" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="70" y="156" text-anchor="middle" font-weight="600">RFP text</text><text x="70" y="174" text-anchor="middle" opacity=".7">all documents</text>
+        <line x1="130" y1="160" x2="160" y2="160" stroke="currentColor" marker-end="url(#a2)"/>
+        <rect x="162" y="130" width="128" height="60" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="226" y="156" text-anchor="middle" font-weight="600">Sentences</text><text x="226" y="174" text-anchor="middle" opacity=".7">numbers normalised</text>
+        <line x1="290" y1="160" x2="320" y2="160" stroke="currentColor" marker-end="url(#a2)"/>
+        <rect x="322" y="112" width="150" height="96" rx="12" fill="#C74634" fill-opacity=".12" stroke="#C74634"/><text x="397" y="142" text-anchor="middle" font-weight="700">Transformer</text><text x="397" y="161" text-anchor="middle" opacity=".8">6 layers · 22M params</text><text x="397" y="179" text-anchor="middle" opacity=".8">384-d vectors</text><text x="397" y="197" text-anchor="middle" opacity=".6">cached per sentence</text>
+        <g stroke="currentColor" stroke-opacity=".5" fill="none">
+          <path d="M472 160C500 160 505 40 540 40"/><path d="M472 160C500 160 505 88 540 88"/><path d="M472 160C500 160 505 136 540 136"/><path d="M472 160C500 160 505 184 540 184"/><path d="M472 160C500 160 505 232 540 232"/><path d="M472 160C500 160 505 280 540 280"/>
+        </g>
+        <g>
+          <rect x="540" y="22" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="45">Sizing extraction + phrase check</text>
+          <rect x="540" y="70" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="93">Requirement classification</text>
+          <rect x="540" y="118" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="141">Risky-clause detection</text>
+          <rect x="540" y="166" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="189">Ask the RFP (hybrid search)</text>
+          <rect x="540" y="214" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="237">Answer-library matching</text>
+          <rect x="540" y="262" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="285">Similar past bids</text>
+        </g>
+        <g stroke="currentColor" stroke-opacity=".5" fill="none"><path d="M776 40C800 40 800 160 822 160"/><path d="M776 88C800 88 800 160 822 160"/><path d="M776 136C800 136 800 160 822 160"/><path d="M776 184C800 184 800 160 822 160"/><path d="M776 232C800 232 800 160 822 160"/><path d="M776 280C800 280 800 160 822 160"/></g>
+        <path d="M822 160l22 -26l22 26l-22 26z" fill="none" stroke="currentColor"/>
+        <text x="844" y="214" text-anchor="middle" font-weight="600">Confidence</text><text x="844" y="230" text-anchor="middle" font-weight="600">gate</text>
+        <line x1="866" y1="160" x2="914" y2="118" stroke="currentColor" marker-end="url(#a2)"/>
+        <line x1="866" y1="160" x2="914" y2="196" stroke="currentColor" marker-end="url(#a2)"/>
+        <rect x="916" y="92" width="172" height="50" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="114" text-anchor="middle" font-weight="600">Bid record</text><text x="1002" y="132" text-anchor="middle" font-size="11.5" opacity=".75">above threshold: applied</text>
+        <rect x="916" y="172" width="172" height="50" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="194" text-anchor="middle" font-weight="600">Review queue</text><text x="1002" y="212" text-anchor="middle" font-size="11.5" opacity=".75">below: a person decides</text>
+        <rect x="916" y="262" width="172" height="44" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="289" text-anchor="middle" font-weight="600">Audit trail</text>
+        <line x1="1002" y1="142" x2="1002" y2="170" stroke="currentColor" stroke-opacity=".3"/>
+        <line x1="1002" y1="222" x2="1002" y2="260" stroke="currentColor" marker-end="url(#a2)"/><text x="1010" y="246" font-size="11.5" opacity=".8">accept / reject</text>
+        <path d="M916 294C870 318 844 290 844 240" fill="none" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#a2)"/><text x="640" y="322" font-size="11.5" opacity=".8">decisions retune the gate threshold</text>
+      </g>
+    </svg>
+    <figcaption>AI pipeline. Six capabilities share one encoder. Results above the learned threshold are applied and logged; the rest wait for a person, and their accept or reject decisions move the threshold.</figcaption>
+  </figure>
+  <div class="two" style="margin-top:20px">
+    <div><h3>How sizing is read</h3><p>For each sizing question the encoder ranks the six most similar sentences. A second pass embeds the short phrase around each number ("22 separately deployable services" vs "1 production environment") and blends both scores. Guards reject section numbers, dates and product mismatches. On a natural-language sample RFP this finds four correct values the keyword rules missed.</p></div>
+    <div><h3>How risks and gaps are found</h3><p>Twelve risk patterns (unlimited liability, penalties, fixed price, hard deadlines, customer dependencies, data migration, acceptance, IP, SLAs, key personnel, compliance) are matched by meaning plus a keyword guard. Seven linguistic rules catch wording too vague to price ("TBD", "as required", "roughly sixteen", "every service") and turn each into a ready-to-send clarification question.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="agents"><div class="wrap">
+  <h2>Nine agents prepare the bid; people make the decisions</h2>
+  <p class="lead">The Bid Autopilot runs specialised agents in sequence. Each reads the shared bid, does one job, writes its result with evidence, and hands over. Anything uncertain becomes a checkpoint for the bid team.</p>
+  <table class="stack">
+    <thead><tr><th>Agent</th><th>Does</th><th>Writes to the bid</th><th>Human checkpoint</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Reader</b></td><td>Encodes every RFP sentence; finds sizing; classifies requirements</td><td>Sizing suggestions with evidence</td><td>-</td></tr>
+      <tr><td><b>2 · Scoper</b></td><td>Applies sizing at or above 50% (yes/no items 60%)</td><td>Sizing drivers, source "RFP"</td><td>Lower-confidence finds queued</td></tr>
+      <tr><td><b>3 · Clarifier</b></td><td>Questions for unconfirmed sizing and vague wording</td><td>Clarification log</td><td>Questions reviewed before sending</td></tr>
+      <tr><td><b>4 · Risk analyst</b></td><td>Matches risky clauses; prices probability × impact</td><td>Risk register with evidence</td><td>Weaker matches queued</td></tr>
+      <tr><td><b>5 · Planner</b></td><td>Builds the standard bid plan; checks days to submission</td><td>Bid tasks and dates</td><td>Owners and team named by a person</td></tr>
+      <tr><td><b>6 · Responder</b></td><td>Drafts compliance; imports and answers security questions</td><td>Compliance matrix, questionnaire</td><td>Every draft marked for SME check</td></tr>
+      <tr><td><b>7 · Estimator</b></td><td>Recomputes PERT and runs 10,000 simulations</td><td>P50, P80, quote coverage</td><td>Flags quotes under 80% coverage</td></tr>
+      <tr><td><b>8 · Strategist</b></td><td>Predicts win probability and its main drags</td><td>Win probability, levers</td><td>Provisional until Bid / No-Bid is scored</td></tr>
+      <tr><td><b>9 · Reviewer</b></td><td>Runs quality checks; lists open decisions</td><td>Decision list</td><td>Review gates stay with approvers</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Measured on the sample natural-language RFP: all nine agents completed in about 6.5 seconds on a laptop, applied 2 sizing values, raised 13 questions, added 2 evidenced risks and left 19 decisions for the team.</p>
+</div></section>
+
+<section class="band" id="models"><div class="wrap">
+  <h2>Four models, each chosen for small data and explainability</h2>
+  <table class="stack">
+    <thead><tr><th>Component</th><th>Type</th><th>What it does</th><th>How it learns</th><th>How it explains itself</th></tr></thead>
+    <tbody>
+      <tr><td><b>MiniLM-L6 sentence transformer</b></td><td><span class="k dl">Deep learning</span></td><td>Encodes sentences into 384-d vectors for reading, matching, search and similarity</td><td>Pretrained (Apache-2.0); not retrained on customer data</td><td>Shows the source sentence and a match score for every result</td></tr>
+      <tr><td><b>Win-probability model</b></td><td><span class="k ml">Machine learning</span></td><td>Bayesian logistic regression on six bid features</td><td>Expert prior, refit by gradient descent on closed Won / Lost bids</td><td>Per-feature contribution bars (helps / hurts)</td></tr>
+      <tr><td><b>Effort calibration</b></td><td><span class="k ml">Machine learning</span></td><td>Learns actual ÷ estimated days per phase</td><td>Shrinkage towards ×1.00 with few data points</td><td>Factor, data points and raw ratio per phase</td></tr>
+      <tr><td><b>Monte Carlo engine</b></td><td><span class="k sim">Simulation</span></td><td>10,000 runs of Beta-PERT activities and risk events</td><td>Uses the current estimate and risk register</td><td>Histogram, cumulative curve, P50 / P80 / P90, chance within quote</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The confidence gate also learns: after at least three accepts and three rejects, it moves to the cut-off that best separates them.</p>
+</div></section>
+
+<section class="band" id="security"><div class="wrap">
+  <h2>What leaves the device, and what never does</h2>
+  <div class="two">
+    <div class="box leave"><h3>Over the network</h3><ul>
+      <li>Download of static files from GitHub Pages: pages, encrypted app, wrapped keys, libraries</li>
+      <li>The AI model and runtime (about 37 MB), once; then served from the browser cache</li>
+      <li>Fonts for the public landing page</li>
+    </ul><p class="mut">No uploads. No calls to AI services. No analytics.</p></div>
+    <div class="box stay"><h3>Stays on the device</h3><ul>
+      <li>RFP documents and the text extracted from them</li>
+      <li>Sizing, estimates, prices, margins and risks</li>
+      <li>AI vectors, suggestions, decisions and the audit trail</li>
+      <li>Bids in the browser's storage, until exported by the user</li>
+    </ul></div>
+  </div>
+  <h3>Sign-in without a server</h3>
+  <p>The application bundle is encrypted with AES-256-GCM before publishing. Each account holds a copy of the content key wrapped with a key derived from its username and password (PBKDF2-SHA256, 210,000 iterations). Signing in unwraps the key and decrypts the app in memory; a wrong password cannot decrypt anything. Sessions last 12 hours. Roles: Presales builds, Reviewer approves Solution, Commercial and Legal gates, Admin approves final sign-off and manages users and the catalogue.</p>
+</div></section>
+
+<section class="band" id="rai"><div class="wrap">
+  <h2>Responsible-AI controls are part of the product</h2>
+  <table class="stack">
+    <thead><tr><th>Control</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td><b>Human in the loop</b></td><td>Only high-confidence results are applied automatically; everything else waits in a review queue. Approvals at review gates are always made by people.</td></tr>
+      <tr><td><b>Evidence for every suggestion</b></td><td>Each value, risk and question carries the RFP sentence, its section and a match score.</td></tr>
+      <tr><td><b>Audit trail</b></td><td>Every AI action is logged on the bid: time, agent, action, item, confidence, and who decided.</td></tr>
+      <tr><td><b>Learning from decisions</b></td><td>Accept and reject choices retune the confidence thresholds, so the AI produces less noise over time.</td></tr>
+      <tr><td><b>Model card</b></td><td>The AI page states the model, runtime, intended use, data handling and known limits.</td></tr>
+      <tr><td><b>Content-gap report</b></td><td>Questions the AI could not answer from approved content are listed so the library improves.</td></tr>
+      <tr><td><b>Generates nothing</b></td><td>The language model finds, ranks and matches. It does not write proposal text, so it cannot invent facts.</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap">
+  <h2>Technology stack</h2>
+  <table class="stack">
+    <thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>Hosting</td><td>GitHub Pages, custom domain via DNS CNAME</td><td>Serves static, encrypted files over HTTPS</td></tr>
+      <tr><td>Security</td><td>Web Crypto API: AES-256-GCM, PBKDF2-SHA256</td><td>Encrypted bundle, per-user key wrapping</td></tr>
+      <tr><td>AI runtime</td><td>ONNX Runtime Web 1.31.1 (WebAssembly)</td><td>Runs the neural network in the browser</td></tr>
+      <tr><td>Language model</td><td>all-MiniLM-L6-v2, int8 ONNX (23 MB)</td><td>Sentence embeddings</td></tr>
+      <tr><td>Tokeniser</td><td>BERT WordPiece, implemented in the app</td><td>Turns text into model input</td></tr>
+      <tr><td>Document reading</td><td>pdf.js, Mammoth, SheetJS</td><td>PDF, Word and Excel text extraction in the browser</td></tr>
+      <tr><td>Outputs</td><td>ExcelJS; print-to-PDF; Word-compatible HTML</td><td>SAE workbook with live formulas, proposal, handover</td></tr>
+      <tr><td>Application</td><td>Plain JavaScript, no framework; about 500 KB bundled</td><td>Workflow, estimation engine, agents, ML, simulation</td></tr>
+      <tr><td>Storage</td><td>localStorage, Cache Storage</td><td>Bids and audit trail; cached model files</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="limits"><div class="wrap">
+  <h2>Known limits and the next steps</h2>
+  <div class="two">
+    <div><h3>Limits today</h3><ul>
+      <li>Bids live in one browser; teams share them as exported project files.</li>
+      <li>The win and calibration models become data-driven after about six closed bids and the first delivery actuals.</li>
+      <li>The encoder reads English; heavily paraphrased statements or numbers inside tables can be missed.</li>
+      <li>Price list and benchmarks are starting defaults until an admin sets real values.</li>
+    </ul></div>
+    <div><h3>Roadmap</h3><ul>
+      <li><b>On-device generative drafting:</b> a small language model running through WebGPU to draft summaries and answers, kept behind the same evidence and approval controls.</li>
+      <li><b>Enterprise option:</b> generation through the company's own cloud AI service, inside its tenancy, if approved by IT.</li>
+      <li><b>Shared workspace:</b> an optional secured backend so teams see the same bids and history.</li>
+      <li><b>Usage analytics:</b> privacy-friendly sign-in and feature counts.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Presales Studio by Lakhshit · architecture reference, December 2026 · Figures measured on sample RFPs with made-up customers.<br>
+  Oracle, Java and related product names are trademarks of Oracle and/or its affiliates; other names are trademarks of their respective owners.
+</div></footer>
+</body>
+</html>
