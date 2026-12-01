@@ -3,312 +3,302 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Presales Studio Architecture</title>
+<title>AI Architecture · Presales Studio</title>
 <link rel="icon" href="/assets/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: an engineering reference: precise, calm, decisions first.
-   IDEA: a system blueprint, with one boundary line around the browser that customer data never crosses.
-   PICTURE: the system diagram with that boundary, then the AI pipeline and the agent chain.
-   COLOUR and TYPE: warm charcoal first screen, white below; brand red marks the boundary and blocked egress, teal marks data that stays; Inter Tight + Inter.
-   LAYOUT: finding and figures across the top, wide diagram, then ruled sections with tables. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121010);--ink:light-dark(#1d1a19,#ece6e3);--mut:light-dark(#625b58,#a69d99);--line:light-dark(#e6e0dc,#2f2a28);--soft:light-dark(#f7f4f2,#1b1817);--red:#C74634;--teal:light-dark(#237f7a,#5cc2bc);--gold:light-dark(#9a6b12,#e0b45a);--hero:#1c1716;--heroink:#f3ece8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: confident engineering showcase, few words, things you can try.
+   IDEA: a live control room: every block of the system can be opened, and the AI runs in front of you.
+   PICTURE: clickable system map with moving data, a live neural-network reader, an agent replay, two ML playgrounds.
+   COLOUR and TYPE: the site's warm charcoal, red for AI, teal for data that stays, gold for simulation; serif headings, sans body.
+   LAYOUT: compact header and figures, then one interactive panel per band. */
+:root{--ink:#171413;--ink2:#211c1a;--ink3:#2c2624;--line:#3a3330;--mut:#b9afa9;--txt:#efeae6;--red:#C74634;--red2:#E8735F;--teal:#3FA19C;--teal2:#6CC3BE;--gold:#D9A441;--serif:Cambria,"Iowan Old Style",Georgia,serif;--sans:Calibri,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.4vw,50px);letter-spacing:-.01em}
-h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
-h3{font-size:18px;margin:18px 0 6px}
-p{margin:8px 0;max-width:72ch}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.hero{background:var(--hero);color:var(--heroink)}
-.hero p{color:#cfc6c2;font-size:17px}
-.hero .by{color:#ff8f7d;font-weight:600;font-size:14px;margin-bottom:14px}
-.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border-top:1px solid #3a3230;border-bottom:1px solid #3a3230;margin:24px 0}
-.figs div{padding:14px 12px;border-left:1px solid #3a3230}.figs div:first-child{border-left:0;padding-left:0}
-.figs b{display:block;font:700 clamp(22px,2.4vw,30px)/1.1 "Inter Tight",sans-serif;color:#fff}
-.figs span{font-size:13px;color:#b9afab}
-.dia{background:#241e1c;border:1px solid #3a3230;border-radius:16px;padding:clamp(10px,2vw,22px);color:#efe8e4;margin:0}
-.dia svg,.lt svg{width:100%;height:auto;display:block}
-figcaption{font-size:14px;color:var(--mut);margin-top:10px;max-width:90ch}
-.hero figcaption{color:#b9afab}
-nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
-@media(min-width:900px){nav.scroll{position:sticky;top:0}}
-nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:8px 12px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
-nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--red);color:var(--red);outline:none}
-section{border-bottom:1px solid var(--line)}
-.lt{border:1px solid var(--line);border-radius:16px;padding:clamp(10px,2vw,22px);background:var(--soft);margin:16px 0 0;color:var(--ink)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.lead{font-size:18px;color:var(--ink)}
-.mut{color:var(--mut)}
-table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:12px}
-th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 10px 8px 0}
-td{border-bottom:1px solid var(--line);padding:10px 10px 10px 0;vertical-align:top}
-td b{font-weight:600}
-.box{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.box.stay{border-color:var(--teal)}.box.leave{border-color:var(--red)}
-.box h3{margin-top:0}
-.box ul{margin:6px 0 0;padding-left:18px}.box li{margin:4px 0}
-.k{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
-.k.dl{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
-.k.ml{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}
-.k.sim{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}
-footer{color:var(--mut);font-size:13.5px}
-.note{font-size:13.5px;color:var(--mut)}
-@media(max-width:900px){.two{grid-template-columns:1fr}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs div:nth-child(4){border-left:0;padding-left:0}}
-@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div{border-left:0;padding-left:0}
-table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
-@media (prefers-reduced-motion:no-preference){.flow{stroke-dasharray:6 6;animation:fl 1.6s linear infinite}@keyframes fl{to{stroke-dashoffset:-24}}}
+body{margin:0;background:var(--ink);color:var(--txt);font:17px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--red2)}
+h1,h2,h3{font-family:var(--serif);color:#fff;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,2.8vw,34px)}h3{font-size:19px}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--ink2)}
+.top{display:flex;align-items:center;gap:14px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--red),#8f2b1f);display:grid;place-items:center;font-weight:800;color:#fff}
+.brand b{font-family:var(--serif);color:#fff;font-size:19px;display:block;line-height:1.1}.brand small{color:var(--mut);letter-spacing:.12em;font-size:11px}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{color:var(--txt);text-decoration:none;padding:9px 14px;border-radius:9px;min-height:40px;display:flex;align-items:center}
+.top nav a.cta{background:var(--red);color:#fff;font-weight:700}
+.lede{color:var(--mut);font-size:18px;max-width:60ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px}
+.figs div{padding:16px 14px;border-left:1px solid var(--line)}.figs div:first-child{border-left:0;padding-left:0}
+.figs b{display:block;font:700 clamp(26px,3vw,38px)/1 var(--serif);color:#fff}.figs span{color:var(--mut);font-size:14px}
+.sub{color:var(--mut);margin:8px 0 18px;max-width:62ch}
+.panel{background:var(--ink3);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2vw,22px)}
+.map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.map svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node rect{transition:fill .2s,stroke .2s}
+.node:hover rect,.node:focus rect{stroke:var(--gold)}.node.on rect{fill:rgba(217,164,65,.14);stroke:var(--gold);stroke-width:2}
+.node:focus{outline:none}
+.det{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+.det .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px;background:rgba(199,70,52,.16);color:var(--red2)}
+.det ul{padding-left:18px;margin:10px 0 0}.det li{margin:6px 0}
+.hint{color:var(--mut);font-size:14px;margin-top:10px}
+.flow{stroke-dasharray:6 7;animation:fl 1.4s linear infinite}@keyframes fl{to{stroke-dashoffset:-26}}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+textarea,input[type=text]{width:100%;font:16px/1.5 var(--sans);background:var(--ink);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{font:700 16px var(--sans);border:0;border-radius:11px;padding:12px 20px;min-height:46px;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.55;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:14px var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer;min-height:38px;text-align:left}
+.chip:hover{border-color:var(--red2)}
+.status{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin-top:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#7a6f6b;flex:none}.dot.ok{background:var(--teal)}.dot.busy{background:var(--gold);animation:pu 1s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(217,164,65,.25)}}
+.vec{display:grid;grid-template-columns:repeat(96,1fr);height:46px;border-radius:8px;overflow:hidden;margin:8px 0 14px;background:var(--ink)}
+.vec i{display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:8px;border-radius:5px;background:var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.row b.v{font-family:var(--serif);font-size:18px;text-align:right}
+.found{background:rgba(63,161,156,.14);border:1px solid rgba(63,161,156,.5);border-radius:12px;padding:12px 14px;margin-top:6px}
+.found b{font-family:var(--serif);font-size:24px;color:#fff}
+.agents{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.ag{border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;font-size:13px;color:var(--mut);transition:all .3s}
+.ag b{display:block;color:var(--txt);font-size:14px;margin-top:6px}
+.ag .n{width:30px;height:30px;border-radius:50%;margin:0 auto;display:grid;place-items:center;border:1px solid var(--line);font-weight:700}
+.ag.run{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.15);transform:translateY(-3px)}.ag.run .n{background:var(--gold);color:#171413}
+.ag.done{border-color:rgba(63,161,156,.6)}.ag.done .n{background:var(--teal);color:#fff;border-color:var(--teal)}
+.log{margin-top:14px;display:grid;gap:6px;min-height:60px}
+.log div{border-left:3px solid var(--teal);padding:4px 10px;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;font-size:15px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(-6px)}}
+.ml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.ctl{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.ctl output{text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--red);min-height:30px}
+.tog{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px;min-height:36px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.ringw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.contrib{flex:1;min-width:200px}
+.cb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.cb .t{display:flex;height:9px;background:var(--ink);border-radius:5px;overflow:hidden;justify-content:center}
+.cb .t i{display:block;height:100%}.cb .neg{background:var(--red2);margin-left:auto}.cb .pos{background:var(--teal)}.cb .mid{width:2px;background:var(--mut)}
+.mcf{position:relative;height:220px;margin-top:8px}.mcf svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font:700 clamp(30px,4vw,44px)/1 var(--serif);color:#fff}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.trust div{border:1px solid var(--line);border-radius:14px;padding:16px}.trust b{display:block;color:#fff;margin-bottom:4px}.trust span{color:var(--mut);font-size:15px}
+.bound{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.bound div{border-radius:14px;padding:14px 16px;font-size:15px}.bound .s{border:1px solid rgba(63,161,156,.6)}.bound .l{border:1px solid rgba(232,115,95,.6)}
+.bound ul{margin:6px 0 0;padding-left:18px}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.note{color:var(--mut);font-size:13.5px;margin-top:10px}
+@media(max-width:900px){.map,.try,.ml{grid-template-columns:1fr}.agents{grid-template-columns:repeat(3,minmax(0,1fr))}.trust{grid-template-columns:1fr 1fr}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:600px){.trust,.bound{grid-template-columns:1fr}.ctl{grid-template-columns:110px minmax(0,1fr) 48px}.top nav a:not(.cta){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="top"><a href="/" style="display:flex;gap:12px;align-items:center;text-decoration:none"><span class="logo">PS</span><span class="brand"><b>Presales Studio</b><small>BY LAKHSHIT</small></span></a>
+<nav><a href="/">Home</a><a href="/#ai">AI</a><a class="cta" href="/login.html">Sign in</a></nav></div>
 
-<header class="band hero" id="top"><div class="wrap">
-  <div class="by"><a href="/" style="color:inherit;text-decoration:none">Presales Studio by Lakhshit</a> · architecture reference · December 2026</div>
-  <h1>All of the AI runs inside the browser: no application server, and customer documents never leave the device</h1>
-  <p>Presales Studio is a static web application. A transformer neural network, nine cooperating agents, two machine-learning models and a Monte Carlo engine all execute on the user's own machine. The hosting only serves encrypted files.</p>
-  <div class="figs">
-    <div><b>0</b><span>application servers or AI APIs</span></div>
-    <div><b>22M</b><span>parameters in the on-device transformer</span></div>
-    <div><b>9</b><span>agents in the Bid Autopilot</span></div>
-    <div><b>10,000</b><span>Monte Carlo runs per estimate</span></div>
-    <div><b>~7 s</b><span>full autopilot run on a sample RFP</span></div>
+<header class="band"><div class="wrap">
+  <h1>AI architecture</h1>
+  <p class="lede">Deep learning, machine learning and agentic AI, running on the device. Try each part below.</p>
+  <div class="figs" id="figs">
+    <div><b data-n="22" data-s="M">0</b><span>neural network parameters</span></div>
+    <div><b data-n="9">0</b><span>cooperating AI agents</span></div>
+    <div><b data-n="10000">0</b><span>simulations per estimate</span></div>
+    <div><b data-n="0" data-z="1">0</b><span>customer files uploaded</span></div>
   </div>
-  <figure class="dia">
-    <svg viewBox="0 0 1100 560" role="img" aria-label="System diagram: static hosting serves encrypted files to the browser; RFP files go in and bid outputs come out of the browser; nothing is uploaded to any server.">
-      <defs>
-        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
-        <marker id="art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5cc2bc"/></marker>
-      </defs>
-      <g font-family="Inter,sans-serif" font-size="12.5" fill="currentColor">
-        <!-- hosting -->
-        <rect x="360" y="8" width="380" height="58" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
-        <text x="550" y="32" text-anchor="middle" font-weight="600" font-size="14">GitHub Pages · presales.lakhshit.in</text>
-        <text x="550" y="51" text-anchor="middle" opacity=".7">landing, login, encrypted app, wrapped keys, AI model</text>
-        <line x1="550" y1="66" x2="550" y2="104" stroke="currentColor" stroke-opacity=".6" marker-end="url(#ar)"/>
-        <text x="540" y="90" text-anchor="end" opacity=".75">static files over HTTPS · model cached after first load</text>
-        <!-- blocked egress -->
-        <rect x="905" y="8" width="180" height="58" rx="10" fill="none" stroke="#e8735f" stroke-dasharray="5 4"/>
-        <text x="995" y="32" text-anchor="middle" font-weight="600">Any server or AI API</text>
-        <text x="995" y="51" text-anchor="middle" opacity=".7">not used</text>
-        <line x1="852" y1="128" x2="950" y2="70" stroke="#e8735f" stroke-width="1.6" stroke-dasharray="5 4"/>
-        <g stroke="#e8735f" stroke-width="3"><line x1="892" y1="95" x2="910" y2="113"/><line x1="910" y1="95" x2="892" y2="113"/></g>
-        <text x="922" y="112" fill="#ff8f7d" font-weight="600">no upload of RFPs or bids</text>
-        <!-- browser boundary -->
-        <rect x="250" y="108" width="600" height="440" rx="18" fill="none" stroke="#e8735f" stroke-width="2"/>
-        <text x="270" y="134" font-weight="700" font-size="14" fill="#ff8f7d">User's browser: the data boundary</text>
-        <!-- row 1 -->
-        <rect x="272" y="148" width="556" height="48" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
-        <text x="290" y="168" font-weight="600">Sign-in and decryption</text>
-        <text x="290" y="186" opacity=".75">PBKDF2-SHA256 unwraps the key · AES-256-GCM decrypts the app in memory · 3 roles</text>
-        <!-- row 2 -->
-        <rect x="272" y="208" width="556" height="48" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
-        <text x="290" y="228" font-weight="600">18-step bid workflow</text>
-        <text x="290" y="246" opacity=".75">Qualify → Understand → Solution → Estimate → Price → Govern → Close</text>
-        <!-- row 3 three boxes -->
-        <rect x="272" y="268" width="170" height="134" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
-        <text x="286" y="290" font-weight="600">Document readers</text>
-        <text x="286" y="310" opacity=".75">pdf.js · Mammoth</text><text x="286" y="327" opacity=".75">SheetJS · plain text</text>
-        <text x="286" y="352" opacity=".75">requirements and</text><text x="286" y="369" opacity=".75">sizing rules</text>
-        <rect x="455" y="268" width="170" height="134" rx="9" fill="#ffffff" fill-opacity=".05" stroke="currentColor" stroke-opacity=".35"/>
-        <text x="469" y="290" font-weight="600">Estimation engine</text>
-        <text x="469" y="310" opacity=".75">WBS × PERT, P50/P80</text><text x="469" y="327" opacity=".75">risk reserve (EMV)</text>
-        <text x="469" y="344" opacity=".75">rates, margin, approval</text><text x="469" y="361" opacity=".75">schedule and staffing</text><text x="469" y="378" opacity=".75">220 activities</text>
-        <rect x="638" y="268" width="190" height="134" rx="9" fill="#e8735f" fill-opacity=".12" stroke="#e8735f"/>
-        <text x="652" y="290" font-weight="700">AI layer</text>
-        <text x="652" y="310" opacity=".85">ONNX Runtime · WASM</text><text x="652" y="327" opacity=".85">MiniLM transformer</text>
-        <text x="652" y="344" opacity=".85">9-agent Bid Autopilot</text><text x="652" y="361" opacity=".85">Bayesian win model</text><text x="652" y="378" opacity=".85">calibration · Monte Carlo</text>
-        <!-- row 4 storage -->
-        <rect x="272" y="414" width="556" height="58" rx="9" fill="#5cc2bc" fill-opacity=".1" stroke="#5cc2bc"/>
-        <text x="290" y="436" font-weight="600">On-device storage</text>
-        <text x="290" y="456" opacity=".8">bids and AI audit trail (localStorage) · model files (Cache Storage) · project export / import (.json)</text>
-        <!-- arrows inside -->
-        <g stroke="#5cc2bc" stroke-width="1.5" fill="none"><path class="flow" d="M357 402v12"/><path class="flow" d="M540 402v12"/><path class="flow" d="M733 402v12"/></g>
-        <text x="272" y="500" opacity=".7">Everything inside this line runs on the user's machine.</text>
-        <text x="272" y="520" opacity=".7">Bids are shared between people as an exported project file, by choice.</text>
-        <!-- inputs -->
-        <text x="20" y="190" font-weight="700" font-size="14">Inputs</text>
-        <rect x="20" y="202" width="200" height="70" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
-        <text x="36" y="226" font-weight="600">RFP documents</text><text x="36" y="246" opacity=".75">PDF · Word · Excel · text</text><text x="36" y="263" opacity=".75">dropped into the page</text>
-        <rect x="20" y="290" width="200" height="70" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/>
-        <text x="36" y="314" font-weight="600">Bid team</text><text x="36" y="334" opacity=".75">Presales · Reviewer</text><text x="36" y="351" opacity=".75">Admin approvals</text>
-        <path class="flow" d="M220 237H266" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
-        <path class="flow" d="M220 325H266" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
-        <!-- outputs -->
-        <text x="880" y="190" font-weight="700" font-size="14">Outputs</text>
-        <g>
-          <rect x="880" y="202" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="223" font-weight="600">SAE workbook (.xlsx)</text><text x="896" y="241" opacity=".75">15 sheets, live formulas</text>
-          <rect x="880" y="262" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="283" font-weight="600">Proposal</text><text x="896" y="301" opacity=".75">PDF · Word</text>
-          <rect x="880" y="322" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="343" font-weight="600">Handover pack</text><text x="896" y="361" opacity=".75">sold baseline for delivery</text>
-          <rect x="880" y="382" width="200" height="50" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="896" y="403" font-weight="600">Project file (.json)</text><text x="896" y="421" opacity=".75">backup, review, sharing</text>
-        </g>
-        <path class="flow" d="M850 300H874" stroke="#5cc2bc" stroke-width="1.6" fill="none" marker-end="url(#art)"/>
-      </g>
-    </svg>
-    <figcaption>System view. The only network traffic is the download of static files from the host. RFPs, estimates and prices stay inside the browser boundary (red). Teal arrows show data moving on the device.</figcaption>
-  </figure>
 </div></header>
 
-<nav class="scroll" aria-label="Sections">
-  <a href="#ai">AI pipeline</a><a href="#agents">Bid Autopilot</a><a href="#models">Models</a><a href="#security">Data and security</a><a href="#rai">Responsible AI</a><a href="#stack">Technology</a><a href="#limits">Limits and roadmap</a>
-</nav>
-
-<section class="band" id="ai"><div class="wrap">
-  <h2>One neural encoder powers every language feature</h2>
-  <p class="lead">Every sentence of the RFP is turned into a 384-number meaning vector by the transformer. Features compare meanings rather than keywords, and every result passes a confidence gate before it touches the bid.</p>
-  <figure class="lt">
-    <svg viewBox="0 0 1100 330" role="img" aria-label="AI pipeline: RFP text is split into sentences, encoded by the transformer, used by six capabilities, filtered by a confidence gate that applies or queues for a person, written to the bid and audit trail, and feedback tunes the gate.">
-      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-      <g font-family="Inter,sans-serif" font-size="12.5" fill="currentColor">
-        <rect x="10" y="130" width="120" height="60" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="70" y="156" text-anchor="middle" font-weight="600">RFP text</text><text x="70" y="174" text-anchor="middle" opacity=".7">all documents</text>
-        <line x1="130" y1="160" x2="160" y2="160" stroke="currentColor" marker-end="url(#a2)"/>
-        <rect x="162" y="130" width="128" height="60" rx="10" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="226" y="156" text-anchor="middle" font-weight="600">Sentences</text><text x="226" y="174" text-anchor="middle" opacity=".7">numbers normalised</text>
-        <line x1="290" y1="160" x2="320" y2="160" stroke="currentColor" marker-end="url(#a2)"/>
-        <rect x="322" y="112" width="150" height="96" rx="12" fill="#C74634" fill-opacity=".12" stroke="#C74634"/><text x="397" y="142" text-anchor="middle" font-weight="700">Transformer</text><text x="397" y="161" text-anchor="middle" opacity=".8">6 layers · 22M params</text><text x="397" y="179" text-anchor="middle" opacity=".8">384-d vectors</text><text x="397" y="197" text-anchor="middle" opacity=".6">cached per sentence</text>
-        <g stroke="currentColor" stroke-opacity=".5" fill="none">
-          <path d="M472 160C500 160 505 40 540 40"/><path d="M472 160C500 160 505 88 540 88"/><path d="M472 160C500 160 505 136 540 136"/><path d="M472 160C500 160 505 184 540 184"/><path d="M472 160C500 160 505 232 540 232"/><path d="M472 160C500 160 505 280 540 280"/>
-        </g>
-        <g>
-          <rect x="540" y="22" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="45">Sizing extraction + phrase check</text>
-          <rect x="540" y="70" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="93">Requirement classification</text>
-          <rect x="540" y="118" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="141">Risky-clause detection</text>
-          <rect x="540" y="166" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="189">Ask the RFP (hybrid search)</text>
-          <rect x="540" y="214" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="237">Answer-library matching</text>
-          <rect x="540" y="262" width="236" height="36" rx="8" fill="none" stroke="currentColor" stroke-opacity=".45"/><text x="554" y="285">Similar past bids</text>
-        </g>
-        <g stroke="currentColor" stroke-opacity=".5" fill="none"><path d="M776 40C800 40 800 160 822 160"/><path d="M776 88C800 88 800 160 822 160"/><path d="M776 136C800 136 800 160 822 160"/><path d="M776 184C800 184 800 160 822 160"/><path d="M776 232C800 232 800 160 822 160"/><path d="M776 280C800 280 800 160 822 160"/></g>
-        <path d="M822 160l22 -26l22 26l-22 26z" fill="none" stroke="currentColor"/>
-        <text x="844" y="214" text-anchor="middle" font-weight="600">Confidence</text><text x="844" y="230" text-anchor="middle" font-weight="600">gate</text>
-        <line x1="866" y1="160" x2="914" y2="118" stroke="currentColor" marker-end="url(#a2)"/>
-        <line x1="866" y1="160" x2="914" y2="196" stroke="currentColor" marker-end="url(#a2)"/>
-        <rect x="916" y="92" width="172" height="50" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="114" text-anchor="middle" font-weight="600">Bid record</text><text x="1002" y="132" text-anchor="middle" font-size="11.5" opacity=".75">above threshold: applied</text>
-        <rect x="916" y="172" width="172" height="50" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="194" text-anchor="middle" font-weight="600">Review queue</text><text x="1002" y="212" text-anchor="middle" font-size="11.5" opacity=".75">below: a person decides</text>
-        <rect x="916" y="262" width="172" height="44" rx="9" fill="none" stroke="currentColor" stroke-opacity=".5"/><text x="1002" y="289" text-anchor="middle" font-weight="600">Audit trail</text>
-        <line x1="1002" y1="142" x2="1002" y2="170" stroke="currentColor" stroke-opacity=".3"/>
-        <line x1="1002" y1="222" x2="1002" y2="260" stroke="currentColor" marker-end="url(#a2)"/><text x="1010" y="246" font-size="11.5" opacity=".8">accept / reject</text>
-        <path d="M916 294C870 318 844 290 844 240" fill="none" stroke="currentColor" stroke-dasharray="4 4" marker-end="url(#a2)"/><text x="640" y="322" font-size="11.5" opacity=".8">decisions retune the gate threshold</text>
-      </g>
-    </svg>
-    <figcaption>AI pipeline. Six capabilities share one encoder. Results above the learned threshold are applied and logged; the rest wait for a person, and their accept or reject decisions move the threshold.</figcaption>
-  </figure>
-  <div class="two" style="margin-top:20px">
-    <div><h3>How sizing is read</h3><p>For each sizing question the encoder ranks the six most similar sentences. A second pass embeds the short phrase around each number ("22 separately deployable services" vs "1 production environment") and blends both scores. Guards reject section numbers, dates and product mismatches. On a natural-language sample RFP this finds four correct values the keyword rules missed.</p></div>
-    <div><h3>How risks and gaps are found</h3><p>Twelve risk patterns (unlimited liability, penalties, fixed price, hard deadlines, customer dependencies, data migration, acceptance, IP, SLAs, key personnel, compliance) are matched by meaning plus a keyword guard. Seven linguistic rules catch wording too vague to price ("TBD", "as required", "roughly sixteen", "every service") and turn each into a ready-to-send clarification question.</p></div>
+<section class="band alt" id="map"><div class="wrap">
+  <h2>System map</h2>
+  <p class="sub">Select any block.</p>
+  <div class="map">
+    <div class="panel"><svg id="sys" viewBox="0 0 760 470" role="img" aria-label="System map: secure hosting delivers encrypted files to the browser; inside the browser, sign-in, workflow, document readers, estimation engine, AI layer and storage; RFP files come in and bid outputs go out; nothing is uploaded."></svg></div>
+    <div class="det" id="det" aria-live="polite"></div>
   </div>
 </div></section>
 
-<section class="band" id="agents"><div class="wrap">
-  <h2>Nine agents prepare the bid; people make the decisions</h2>
-  <p class="lead">The Bid Autopilot runs specialised agents in sequence. Each reads the shared bid, does one job, writes its result with evidence, and hands over. Anything uncertain becomes a checkpoint for the bid team.</p>
-  <table class="stack">
-    <thead><tr><th>Agent</th><th>Does</th><th>Writes to the bid</th><th>Human checkpoint</th></tr></thead>
-    <tbody>
-      <tr><td><b>1 · Reader</b></td><td>Encodes every RFP sentence; finds sizing; classifies requirements</td><td>Sizing suggestions with evidence</td><td>-</td></tr>
-      <tr><td><b>2 · Scoper</b></td><td>Applies sizing at or above 50% (yes/no items 60%)</td><td>Sizing drivers, source "RFP"</td><td>Lower-confidence finds queued</td></tr>
-      <tr><td><b>3 · Clarifier</b></td><td>Questions for unconfirmed sizing and vague wording</td><td>Clarification log</td><td>Questions reviewed before sending</td></tr>
-      <tr><td><b>4 · Risk analyst</b></td><td>Matches risky clauses; prices probability × impact</td><td>Risk register with evidence</td><td>Weaker matches queued</td></tr>
-      <tr><td><b>5 · Planner</b></td><td>Builds the standard bid plan; checks days to submission</td><td>Bid tasks and dates</td><td>Owners and team named by a person</td></tr>
-      <tr><td><b>6 · Responder</b></td><td>Drafts compliance; imports and answers security questions</td><td>Compliance matrix, questionnaire</td><td>Every draft marked for SME check</td></tr>
-      <tr><td><b>7 · Estimator</b></td><td>Recomputes PERT and runs 10,000 simulations</td><td>P50, P80, quote coverage</td><td>Flags quotes under 80% coverage</td></tr>
-      <tr><td><b>8 · Strategist</b></td><td>Predicts win probability and its main drags</td><td>Win probability, levers</td><td>Provisional until Bid / No-Bid is scored</td></tr>
-      <tr><td><b>9 · Reviewer</b></td><td>Runs quality checks; lists open decisions</td><td>Decision list</td><td>Review gates stay with approvers</td></tr>
-    </tbody>
-  </table>
-  <p class="note">Measured on the sample natural-language RFP: all nine agents completed in about 6.5 seconds on a laptop, applied 2 sizing values, raised 13 questions, added 2 evidenced risks and left 19 decisions for the team.</p>
-</div></section>
-
-<section class="band" id="models"><div class="wrap">
-  <h2>Four models, each chosen for small data and explainability</h2>
-  <table class="stack">
-    <thead><tr><th>Component</th><th>Type</th><th>What it does</th><th>How it learns</th><th>How it explains itself</th></tr></thead>
-    <tbody>
-      <tr><td><b>MiniLM-L6 sentence transformer</b></td><td><span class="k dl">Deep learning</span></td><td>Encodes sentences into 384-d vectors for reading, matching, search and similarity</td><td>Pretrained (Apache-2.0); not retrained on customer data</td><td>Shows the source sentence and a match score for every result</td></tr>
-      <tr><td><b>Win-probability model</b></td><td><span class="k ml">Machine learning</span></td><td>Bayesian logistic regression on six bid features</td><td>Expert prior, refit by gradient descent on closed Won / Lost bids</td><td>Per-feature contribution bars (helps / hurts)</td></tr>
-      <tr><td><b>Effort calibration</b></td><td><span class="k ml">Machine learning</span></td><td>Learns actual ÷ estimated days per phase</td><td>Shrinkage towards ×1.00 with few data points</td><td>Factor, data points and raw ratio per phase</td></tr>
-      <tr><td><b>Monte Carlo engine</b></td><td><span class="k sim">Simulation</span></td><td>10,000 runs of Beta-PERT activities and risk events</td><td>Uses the current estimate and risk register</td><td>Histogram, cumulative curve, P50 / P80 / P90, chance within quote</td></tr>
-    </tbody>
-  </table>
-  <p class="note">The confidence gate also learns: after at least three accepts and three rejects, it moves to the cut-off that best separates them.</p>
-</div></section>
-
-<section class="band" id="security"><div class="wrap">
-  <h2>What leaves the device, and what never does</h2>
-  <div class="two">
-    <div class="box leave"><h3>Over the network</h3><ul>
-      <li>Download of static files from GitHub Pages: pages, encrypted app, wrapped keys, libraries</li>
-      <li>The AI model and runtime (about 37 MB), once; then served from the browser cache</li>
-      <li>Fonts for the public landing page</li>
-    </ul><p class="mut">No uploads. No calls to AI services. No analytics.</p></div>
-    <div class="box stay"><h3>Stays on the device</h3><ul>
-      <li>RFP documents and the text extracted from them</li>
-      <li>Sizing, estimates, prices, margins and risks</li>
-      <li>AI vectors, suggestions, decisions and the audit trail</li>
-      <li>Bids in the browser's storage, until exported by the user</li>
-    </ul></div>
-  </div>
-  <h3>Sign-in without a server</h3>
-  <p>The application bundle is encrypted with AES-256-GCM before publishing. Each account holds a copy of the content key wrapped with a key derived from its username and password (PBKDF2-SHA256, 210,000 iterations). Signing in unwraps the key and decrypts the app in memory; a wrong password cannot decrypt anything. Sessions last 12 hours. Roles: Presales builds, Reviewer approves Solution, Commercial and Legal gates, Admin approves final sign-off and manages users and the catalogue.</p>
-</div></section>
-
-<section class="band" id="rai"><div class="wrap">
-  <h2>Responsible-AI controls are part of the product</h2>
-  <table class="stack">
-    <thead><tr><th>Control</th><th>How it works</th></tr></thead>
-    <tbody>
-      <tr><td><b>Human in the loop</b></td><td>Only high-confidence results are applied automatically; everything else waits in a review queue. Approvals at review gates are always made by people.</td></tr>
-      <tr><td><b>Evidence for every suggestion</b></td><td>Each value, risk and question carries the RFP sentence, its section and a match score.</td></tr>
-      <tr><td><b>Audit trail</b></td><td>Every AI action is logged on the bid: time, agent, action, item, confidence, and who decided.</td></tr>
-      <tr><td><b>Learning from decisions</b></td><td>Accept and reject choices retune the confidence thresholds, so the AI produces less noise over time.</td></tr>
-      <tr><td><b>Model card</b></td><td>The AI page states the model, runtime, intended use, data handling and known limits.</td></tr>
-      <tr><td><b>Content-gap report</b></td><td>Questions the AI could not answer from approved content are listed so the library improves.</td></tr>
-      <tr><td><b>Generates nothing</b></td><td>The language model finds, ranks and matches. It does not write proposal text, so it cannot invent facts.</td></tr>
-    </tbody>
-  </table>
-</div></section>
-
-<section class="band" id="stack"><div class="wrap">
-  <h2>Technology stack</h2>
-  <table class="stack">
-    <thead><tr><th>Layer</th><th>Technology</th><th>Role</th></tr></thead>
-    <tbody>
-      <tr><td>Hosting</td><td>GitHub Pages, custom domain via DNS CNAME</td><td>Serves static, encrypted files over HTTPS</td></tr>
-      <tr><td>Security</td><td>Web Crypto API: AES-256-GCM, PBKDF2-SHA256</td><td>Encrypted bundle, per-user key wrapping</td></tr>
-      <tr><td>AI runtime</td><td>ONNX Runtime Web 1.31.1 (WebAssembly)</td><td>Runs the neural network in the browser</td></tr>
-      <tr><td>Language model</td><td>all-MiniLM-L6-v2, int8 ONNX (23 MB)</td><td>Sentence embeddings</td></tr>
-      <tr><td>Tokeniser</td><td>BERT WordPiece, implemented in the app</td><td>Turns text into model input</td></tr>
-      <tr><td>Document reading</td><td>pdf.js, Mammoth, SheetJS</td><td>PDF, Word and Excel text extraction in the browser</td></tr>
-      <tr><td>Outputs</td><td>ExcelJS; print-to-PDF; Word-compatible HTML</td><td>SAE workbook with live formulas, proposal, handover</td></tr>
-      <tr><td>Application</td><td>Plain JavaScript, no framework; about 500 KB bundled</td><td>Workflow, estimation engine, agents, ML, simulation</td></tr>
-      <tr><td>Storage</td><td>localStorage, Cache Storage</td><td>Bids and audit trail; cached model files</td></tr>
-    </tbody>
-  </table>
-</div></section>
-
-<section class="band" id="limits"><div class="wrap">
-  <h2>Known limits and the next steps</h2>
-  <div class="two">
-    <div><h3>Limits today</h3><ul>
-      <li>Bids live in one browser; teams share them as exported project files.</li>
-      <li>The win and calibration models become data-driven after about six closed bids and the first delivery actuals.</li>
-      <li>The encoder reads English; heavily paraphrased statements or numbers inside tables can be missed.</li>
-      <li>Price list and benchmarks are starting defaults until an admin sets real values.</li>
-    </ul></div>
-    <div><h3>Roadmap</h3><ul>
-      <li><b>On-device generative drafting:</b> a small language model running through WebGPU to draft summaries and answers, kept behind the same evidence and approval controls.</li>
-      <li><b>Enterprise option:</b> generation through the company's own cloud AI service, inside its tenancy, if approved by IT.</li>
-      <li><b>Shared workspace:</b> an optional secured backend so teams see the same bids and history.</li>
-      <li><b>Usage analytics:</b> privacy-friendly sign-in and feature counts.</li>
-    </ul></div>
+<section class="band" id="live"><div class="wrap">
+  <h2>Live: the neural network reads an RFP sentence</h2>
+  <p class="sub">Type or pick a sentence. The transformer turns it into 384 numbers and finds the sizing question it answers.</p>
+  <div class="try">
+    <div class="panel">
+      <textarea id="sent" rows="3">Our sizing estimate is roughly sixteen compute nodes across the two clusters.</textarea>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="go">Read with AI</button>
+      <div class="status"><span class="dot" id="dot"></span><span id="st">Model loads on first use (about 38 MB, then cached).</span></div>
+    </div>
+    <div class="panel" id="out"><h3>Result</h3><p class="note">The meaning vector and the best-matching sizing questions appear here.</p></div>
   </div>
 </div></section>
 
-<footer class="band"><div class="wrap">
-  Presales Studio by Lakhshit · architecture reference, December 2026 · Figures measured on sample RFPs with made-up customers.<br>
-  Oracle, Java and related product names are trademarks of Oracle and/or its affiliates; other names are trademarks of their respective owners.
-</div></footer>
+<section class="band alt" id="agents"><div class="wrap">
+  <h2>Nine agents, one bid</h2>
+  <p class="sub">Replay of a measured run on a sample RFP: 6.5 seconds, people approve what matters.</p>
+  <div class="panel">
+    <div class="agents" id="ags"></div>
+    <div style="margin-top:14px"><button class="btn" id="play">▶ Replay the run</button></div>
+    <div class="log" id="log"></div>
+  </div>
+</div></section>
+
+<section class="band" id="ml"><div class="wrap">
+  <h2>Machine learning you can move</h2>
+  <p class="sub">The same models the app uses. Change the inputs and watch them respond.</p>
+  <div class="ml">
+    <div class="panel"><h3>Win probability</h3><p class="note" style="margin-top:4px">Bayesian logistic regression · starting weights shown; in the app it retrains on real outcomes</p>
+      <div id="wctl"></div>
+      <p class="note" style="margin:6px 0 10px">Bars show what moves the chance compared with a typical bid.</p><div class="ringw"><svg id="ring" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Win probability"></svg><div class="contrib" id="contrib"></div></div>
+    </div>
+    <div class="panel"><h3>Monte Carlo risk simulation</h3><p class="note" style="margin-top:4px">10,000 simulated projects on a sample estimate, rerun on every change</p>
+      <div id="mctl"></div>
+      <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap"><span class="big" id="pw">–</span><span class="note" id="pwt"></span></div>
+      <div class="mcf"><svg id="hist" role="img" aria-label="Distribution of simulated project effort"></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="trust"><div class="wrap">
+  <h2>Built to be trusted</h2>
+  <div class="trust" style="margin-top:16px">
+    <div><b>Human in the loop</b><span>Only confident results apply; the rest wait for a person.</span></div>
+    <div><b>Evidence attached</b><span>Every suggestion carries its RFP sentence and a score.</span></div>
+    <div><b>Full audit trail</b><span>Every AI action is logged with who decided.</span></div>
+    <div><b>Learns from you</b><span>Accept and reject choices retune the thresholds.</span></div>
+  </div>
+  <div class="bound">
+    <div class="s"><b>Stays on the device</b><ul><li>RFP documents and extracted text</li><li>Estimates, prices, risks, AI results</li></ul></div>
+    <div class="l"><b>Over the network</b><ul><li>Encrypted application files, downloaded</li><li>No uploads, no external AI services</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Presales Studio by Lakhshit · AI architecture. Figures from sample RFPs with made-up customers.<br>Oracle, Java and related product names are trademarks of Oracle and/or its affiliates.</div></footer>
+
+<script src="/assets/ai-core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- figures count-up ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.disconnect();
+  document.querySelectorAll('#figs b').forEach(b=>{const n=+b.dataset.n,s=b.dataset.s||'';if(reduce||!n){b.textContent=n.toLocaleString()+s;return}
+    let t0=null;const step=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/1200),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v.toLocaleString()+s;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}));
+io.observe($('#figs'));
+
+/* ---------- system map ---------- */
+const N=[
+ {k:'host',x:250,y:10,w:260,h:52,t:'Secure hosting',s:'encrypted files only',tag:'Delivery',d:['Serves the site and the encrypted application','Holds no customer data and runs no code','AI model files are cached after the first visit']},
+ {k:'ext',x:580,y:10,w:170,h:52,t:'External AI services',s:'not used',tag:'Blocked',d:['No calls to cloud AI or chat services','No uploads of RFPs, estimates or prices','All intelligence runs on the device']},
+ {k:'in',x:10,y:170,w:130,h:60,t:'RFP files',s:'PDF · Word · Excel',tag:'Input',d:['Dropped into the browser','Read and parsed on the device','Never sent anywhere']},
+ {k:'team',x:10,y:250,w:130,h:60,t:'Bid team',s:'3 roles',tag:'People',d:['Presales builds the bid','Reviewers approve solution, commercial and legal','Admin gives final sign-off']},
+ {k:'auth',x:190,y:110,w:380,h:44,t:'Sign-in and decryption',s:'',tag:'Security',d:['Each account unlocks its own wrapped key','The app is decrypted in memory, never stored','Sessions expire after 12 hours']},
+ {k:'flow',x:190,y:164,w:380,h:44,t:'18-step bid workflow',s:'',tag:'Process',d:['Qualify, understand, solution, estimate','Price, govern and submit, close','Each step guides the next action']},
+ {k:'read',x:190,y:218,w:118,h:110,t:'Readers',s:'documents',tag:'Parsing',d:['Text from PDF, Word and Excel','Requirements and sizing rules','Every number keeps its source sentence']},
+ {k:'eng',x:321,y:218,w:118,h:110,t:'Estimator',s:'PERT · P80',tag:'Engine',d:['220 benchmarked activities','Three-point estimates at 80% confidence','Rates, margin and approval levels']},
+ {k:'ai',x:452,y:218,w:118,h:110,t:'AI layer',s:'DL · ML · agents',tag:'Artificial intelligence',ai:1,d:['Transformer neural network reads RFPs by meaning','Nine agents prepare the bid','ML predicts win probability; Monte Carlo prices risk']},
+ {k:'store',x:190,y:340,w:380,h:44,t:'On-device storage',s:'',tag:'Data',d:['Bids and AI audit trail stay in the browser','Shared only by exporting a project file','Model cached for instant reuse']},
+ {k:'out',x:620,y:170,w:130,h:140,t:'Outputs',s:'SAE · proposal',tag:'Deliverables',d:['Estimate workbook with live formulas','Proposal and handover pack','Project file for review and backup']}
+];
+function drawMap(){
+  let h='<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6CC3BE"/></marker></defs>';
+  h+='<rect x="176" y="96" width="408" height="300" rx="16" fill="none" stroke="#E8735F" stroke-width="2"/><text x="190" y="414" fill="#E8735F" font-size="13" font-weight="700">Your browser: data never leaves this line</text>';
+  h+='<path class="flow" d="M380 62V106" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/>';
+  h+='<path d="M584 110L640 62" stroke="#E8735F" stroke-width="2" stroke-dasharray="5 5"/><g stroke="#E8735F" stroke-width="3"><line x1="604" y1="78" x2="618" y2="92"/><line x1="618" y1="78" x2="604" y2="92"/></g>';
+  h+='<path class="flow" d="M140 200H186" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/><path class="flow" d="M140 280H186" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/><path class="flow" d="M570 240H616" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/>';
+  h+=N.map(n=>{const c=n.k==='ext'?'#E8735F':n.ai?'#C74634':'#5b514d',fill=n.ai?'rgba(199,70,52,.14)':'rgba(255,255,255,.03)',mid=n.x+n.w/2,two=!!n.s,ty=n.y+n.h/2+(two?-4:5);
+    return `<g class="node" data-k="${n.k}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${c}" ${n.k==='ext'?'stroke-dasharray="5 4"':''}/><text x="${mid}" y="${ty}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Calibri,Segoe UI,Arial">${esc(n.t)}</text>${two?`<text x="${mid}" y="${ty+18}" text-anchor="middle" fill="#B9AFA9" font-size="12" font-family="Calibri,Segoe UI,Arial">${esc(n.s)}</text>`:''}</g>`}).join('');
+  $('#sys').innerHTML=h;
+  $('#sys').querySelectorAll('.node').forEach(g=>{g.addEventListener('click',()=>pick(g.dataset.k));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.k)}})});
+}
+function pick(k){const n=N.find(x=>x.k===k);$('#sys').querySelectorAll('.node').forEach(g=>g.classList.toggle('on',g.dataset.k===k));
+  $('#det').innerHTML=`<span class="tag">${esc(n.tag)}</span><h3>${esc(n.t)}</h3><ul>${n.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Select another block to compare.</p>`}
+drawMap();pick('ai');
+
+/* ---------- live neural network ---------- */
+const DRV=[
+ ['Applications / microservices to containerise','How many applications or microservices need to be containerised?','apps'],
+ ['Kubernetes clusters','How many Kubernetes clusters are required?','clusters'],
+ ['Worker nodes (total)','How many worker nodes or compute nodes are needed in total?','nodes'],
+ ['Environments','How many environments (production, test, development) are required?','environments'],
+ ['WebLogic domains','How many WebLogic domains are in scope?','domains'],
+ ['Managed servers','How many application or managed servers need upgrading?','servers'],
+ ['SOA composites','How many SOA composites must be migrated?','composites'],
+ ['Integrations','How many integrations or interfaces must be built?','integrations'],
+ ['Databases to migrate','How many databases must be upgraded or migrated?','databases'],
+ ['Data volume','How much data must be migrated, in terabytes?','TB'],
+ ['Virtual machines to migrate','How many virtual machines will move to the cloud?','VMs'],
+ ['Hypercare period','How many weeks of hypercare or post go-live support are expected?','weeks'],
+ ['Training sessions','How many training sessions or workshops must be delivered?','sessions'],
+ ['Named users','How many users will use the platform?','users']];
+const EX=['Our sizing estimate is roughly sixteen compute nodes across the two clusters.','The estate is made up of twenty-two separately deployable services built with Spring Boot.','After cutover, the partner shall stay on for six weeks to stabilise the platform.','Around 40 virtual machines will move to the cloud in three waves.','Plan for four workshops for operations and development teams.'];
+$('#chips').innerHTML=EX.map((e,i)=>`<button class="chip" data-i="${i}">${esc(e.length>58?e.slice(0,56)+'…':e)}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#sent').value=EX[+b.dataset.i];run()});
+const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
+function norm(s){return s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi,(m,a,b)=>W[a.toLowerCase()]+W[b.toLowerCase()]).replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi,m=>W[m.toLowerCase()])}
+function numFor(s,d){const t=norm(s).replace(/^\s*\d+(\.\d+)+\s+/,''),kw=(d[0]+' '+d[2]+' '+d[1]).toLowerCase().split(/\W+/).filter(w=>w.length>2).map(w=>w.slice(0,5));let best=null,bs=-1,m;const rx=/\d+(?:\.\d+)?/g;
+  while((m=rx.exec(t))){const v=+m[0];if(v>=1990&&v<=2100)continue;const ctx=t.slice(Math.max(0,m.index-40),m.index+50).toLowerCase().split(/\W+/).map(w=>w.slice(0,5));const sc=ctx.filter(w=>kw.includes(w)).length;if(sc>bs){bs=sc;best=v}}return best}
+let dv=null,loading=null;
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('load failed'));document.head.appendChild(s)})}
+async function ensure(){if(dv)return true;if(loading)return loading;
+  loading=(async()=>{const N=window.PS_NLP;if(!N){$('#st').textContent='The AI engine could not start in this browser.';return false}
+    $('#dot').className='dot busy';$('#st').textContent='Loading the neural network…';const t0=performance.now();
+    try{if(!window.ort)await loadScript('/lib/ai/ort.wasm.min.js');const ok=await N.init({base:'/lib/ai/',wasmPaths:'/lib/ai/'});if(!ok)throw new Error(N.error||'init');
+      dv=await N.embed(DRV.map(d=>d[0]+'. '+d[1]));$('#dot').className='dot ok';$('#st').textContent='Neural network ready on this device · loaded in '+((performance.now()-t0)/1000).toFixed(1)+' s'+(N.fromCache?' (cached)':'');return true}
+    catch(e){$('#dot').className='dot';$('#st').textContent='The model could not load here: '+e.message;loading=null;return false}})();
+  return loading}
+async function run(){const s=$('#sent').value.trim();if(!s)return;$('#go').disabled=true;
+  if(!(await ensure())){$('#go').disabled=false;return}
+  const N=window.PS_NLP,t0=performance.now(),v=await N.embed(s.replace(/^\s*\d+(\.\d+)+\s+/,'')),ms=performance.now()-t0;
+  const rk=DRV.map((d,i)=>({d,s:N.cos(v,dv[i])})).sort((a,b)=>b.s-a.s).slice(0,3);
+  let cells='';const mx=Math.max(...Array.from(v).map(Math.abs));for(let i=0;i<96;i++){const a=(v[i*4]+v[i*4+1]+v[i*4+2]+v[i*4+3])/4/mx*2.2,c=Math.max(-1,Math.min(1,a));cells+=`<i style="background:${c>=0?`rgba(217,164,65,${(.15+c*.85).toFixed(2)})`:`rgba(63,161,156,${(.15-c*.85).toFixed(2)})`}"></i>`}
+  const top=rk[0],n=numFor(s,top.d);
+  $('#out').innerHTML=`<h3>Result</h3><p class="note">Meaning vector (384 numbers, grouped) · computed in ${ms.toFixed(0)} ms</p><div class="vec">${cells}</div>`+
+   rk.map(r=>`<div class="row"><div>${esc(r.d[0])}<div class="bar"><i style="width:${Math.max(4,Math.round(r.s*100))}%"></i></div></div><b class="v">${Math.round(r.s*100)}%</b></div>`).join('')+
+   (n!==null&&top.s>=0.35?`<div class="found">Reads as <b>${esc(top.d[0])} = ${n}</b> ${esc(top.d[2])}</div>`:`<div class="found">No confident sizing value: this sentence would become a clarification question.</div>`);
+  $('#go').disabled=false}
+$('#go').addEventListener('click',run);
+
+/* ---------- agents replay ---------- */
+const AG=[['Reader','Read 23 sentences · 4 sizing values found'],['Scoper','Applied 16 nodes and 22 services · 2 left for review'],['Clarifier','Raised 13 questions, 5 from vague wording'],['Risk analyst','Added 2 risks with evidence: fixed price, hard go-live date'],['Planner','Built an 11-task bid plan · 59 days to submission'],['Responder','Drafted 9 compliance responses · matched 1 security answer'],['Estimator','Quote 99 days · 73% chance to deliver within it'],['Strategist','Win probability 25% provisional · biggest lever: win themes'],['Reviewer','19 decisions handed to the bid team']];
+$('#ags').innerHTML=AG.map((a,i)=>`<div class="ag" id="ag${i}"><div class="n">${i+1}</div><b>${a[0]}</b></div>`).join('');
+let playing=false;
+async function play(){if(playing)return;playing=true;$('#play').disabled=true;$('#log').innerHTML='';AG.forEach((a,i)=>$('#ag'+i).className='ag');
+  for(let i=0;i<AG.length;i++){$('#ag'+i).className='ag run';await new Promise(r=>setTimeout(r,reduce?0:650));$('#ag'+i).className='ag done';$('#log').insertAdjacentHTML('beforeend',`<div><b>${AG[i][0]}</b> · ${esc(AG[i][1])}</div>`)}
+  playing=false;$('#play').disabled=false;$('#play').textContent='↻ Replay'}
+$('#play').addEventListener('click',play);
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){o.disconnect();play()}}),{threshold:.4}).observe($('#ags'));
+
+/* ---------- win probability ---------- */
+const F=[['bid','Bid score',70,'%',3.0,.7],['comply','Requirements met',85,'%',1.0,.85],['clar','Scope confirmed',70,'%',.8,.7],['themes','Win themes',2,'',.6/3,2],['margin','Deal margin',25,'%',-1.5,.25]];
+$('#wctl').innerHTML=F.map(f=>`<div class="ctl"><label for="w_${f[0]}">${f[1]}</label><input type="range" id="w_${f[0]}" min="0" max="${f[0]==='themes'?3:f[0]==='margin'?45:100}" value="${f[2]}"><output id="o_${f[0]}"></output></div>`).join('')+`<label class="tog"><input type="checkbox" id="w_inc"> Incumbent is bidding</label>`;
+function win(){const x=F.map(f=>{const v=+$('#w_'+f[0]).value;$('#o_'+f[0]).textContent=v+f[3];return f[0]==='themes'?v:v/100});const inc=$('#w_inc').checked?1:0;
+  let z=-4.15+inc*-0.7;const parts=F.map((f,i)=>{const w=f[0]==='themes'?f[4]:f[4],base=f[0]==='themes'?f[5]:f[5];z+=w*x[i];return{l:f[1],e:w*(x[i]-base)}});parts.push({l:'Incumbent',e:-0.7*inc});
+  const p=1/(1+Math.exp(-z)),R=54,C=2*Math.PI*R,col=p>=.6?'#3FA19C':p>=.4?'#D9A441':'#E8735F';
+  $('#ring').innerHTML=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="#3a3330" stroke-width="13"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="700" font-family="Cambria,Georgia,serif">${Math.round(p*100)}%</text><text x="70" y="96" text-anchor="middle" fill="#B9AFA9" font-size="11" font-family="Calibri,Arial">win chance</text>`;
+  const mx=Math.max(.01,...parts.map(q=>Math.abs(q.e)));
+  $('#contrib').innerHTML=parts.map(q=>{const w=Math.abs(q.e)/mx*48;return`<div class="cb"><span>${esc(q.l)}</span><span class="t"><i class="neg" style="width:${q.e<0?w:0}%"></i><i class="mid"></i><i class="pos" style="width:${q.e>0?w:0}%"></i></span></div>`}).join('')}
+$('#wctl').addEventListener('input',win);win();
+
+/* ---------- Monte Carlo ---------- */
+const ACT=[[4,6,10],[6,8,13],[30,40,62],[8,10,16],[4,5,8],[8,10,12],[2,3,4]],RSK=[[.35,4],[.3,7],[.4,3]];
+$('#mctl').innerHTML=`<div class="ctl"><label for="m_q">Quoted days</label><input type="range" id="m_q" min="70" max="120" value="95"><output id="o_q"></output></div><div class="ctl"><label for="m_u">Uncertainty</label><input type="range" id="m_u" min="50" max="200" value="100"><output id="o_u"></output></div><div class="ctl"><label for="m_r">Risk level</label><input type="range" id="m_r" min="0" max="200" value="100"><output id="o_r"></output></div>`;
+function seed(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gam(k,r){if(k<1)return gam(k+1,r)*Math.pow(r(),1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u=1-r(),w=r();x=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w);v=1+c*x}while(v<=0);v=v*v*v;const u=r();if(u<1-.0331*x**4)return d*v;if(Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}}
+function pert(o,m,p,r){const a=1+4*(m-o)/(p-o),b=1+4*(p-m)/(p-o),x=gam(a,r),y=gam(b,r);return o+(p-o)*x/(x+y)}
+function mc(){const q=+$('#m_q').value,u=+$('#m_u').value/100,rl=+$('#m_r').value/100;$('#o_q').textContent=q;$('#o_u').textContent='×'+u.toFixed(1);$('#o_r').textContent='×'+rl.toFixed(1);
+  const r=seed(7),Nn=10000,out=new Float64Array(Nn);for(let i=0;i<Nn;i++){let t=0;for(const a of ACT){const m=a[1],o=m-(m-a[0])*u,p=m+(a[2]-m)*u;t+=pert(o,m,p,r)}for(const k of RSK)if(r()<Math.min(.95,k[0]*rl))t+=k[1]*(.7+.6*r());out[i]=t}
+  const s=Array.from(out).sort((a,b)=>a-b),pw=s.filter(v=>v<=q).length/Nn,p80=s[Math.floor(.8*Nn)],p50=s[Math.floor(.5*Nn)];
+  $('#pw').textContent=Math.round(pw*100)+'%';$('#pw').style.color=pw>=.8?'#6CC3BE':pw>=.6?'#D9A441':'#E8735F';
+  $('#pwt').textContent=`chance the work fits ${q} days · P50 ${p50.toFixed(1)} · P80 ${p80.toFixed(1)}`;
+  const sv=$('#hist'),Wd=sv.clientWidth||500,H=sv.clientHeight||220,lo=s[0],hi=s[Nn-1],B=Wd<420?24:40,bins=new Array(B).fill(0),bw=(hi-lo)/B||1;s.forEach(v=>bins[Math.min(B-1,Math.floor((v-lo)/bw))]++);
+  const mx=Math.max(...bins),X=v=>(v-lo)/(hi-lo)*Wd,bp=Wd/B;let h='';
+  bins.forEach((c,i)=>{const hh=c/mx*(H-30),x0=lo+i*bw,ok=x0+bw/2<=q;h+=`<rect x="${(i*bp+1).toFixed(1)}" y="${(H-22-hh).toFixed(1)}" width="${Math.max(bp-2,1).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${ok?'#3FA19C':'#E8735F'}" opacity=".85"/>`});
+  const xq=Math.max(0,Math.min(Wd,X(q)));h+=`<line x1="${xq}" x2="${xq}" y1="4" y2="${H-22}" stroke="#fff" stroke-width="2"/><text x="${Math.min(Wd-4,Math.max(4,xq+6))}" y="16" fill="#fff" font-size="12" text-anchor="${xq>Wd-90?'end':'start'}" font-family="Calibri,Arial">quote ${q} d</text><text x="0" y="${H-4}" fill="#B9AFA9" font-size="12" font-family="Calibri,Arial">${lo.toFixed(0)} d</text><text x="${Wd}" y="${H-4}" fill="#B9AFA9" font-size="12" text-anchor="end" font-family="Calibri,Arial">${hi.toFixed(0)} d</text>`;
+  sv.innerHTML=h}
+let mt=null;$('#mctl').addEventListener('input',()=>{clearTimeout(mt);mt=setTimeout(mc,60)});const ro=new ResizeObserver(()=>mc());ro.observe($('#hist'));
+}
+</script>
 </body>
 </html>
