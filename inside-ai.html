@@ -424,7 +424,7 @@ async function play(){if(playing)return;
   const missing=DRV.filter(d=>!keep.some(f=>f.d===d)&&d[2]!=='users').length;
   await go(`raised <b>${missing+vague.length}</b> clarification questions: ${missing} for sizing the RFP never states, ${vague.length} for vague wording`);
   // 4 Risk analyst
-  start();const risks=[];docs.forEach((x,i)=>{let kk=0;const sc=TRAPS.map(tr=>{let m=-1;tr[2].forEach(()=>{m=Math.max(m,N.cos(sv[i],tv[kk++]))});return{tr,s:m}}).sort((a,b)=>b.s-a.s)[0];const ns=Math.max(...nv.map(v=>N.cos(sv[i],v)));if(sc.s>=0.42&&ns<=sc.s+0.03&&!risks.some(r=>r.tr===sc.tr))risks.push({tr:sc.tr,s:sc.s,id:x[0]})});
+  start();const risks=[];docs.forEach((x,i)=>{let kk=0;const sc=TRAPS.map(tr=>{let m=-1;tr[2].forEach(()=>{m=Math.max(m,N.cos(sv[i],tv[kk++]))});return{tr,s:m}}).sort((a,b)=>b.s-a.s)[0];const ns=Math.max(...nv.map(v=>N.cos(sv[i],v)));if(sc.s>=0.42&&ns<=sc.s+0.03){const ex=risks.find(r=>r.tr===sc.tr);if(!ex)risks.push({tr:sc.tr,s:sc.s,id:x[0]});else if(sc.s>ex.s){ex.s=sc.s;ex.id=x[0]}}});
   await go(risks.length?`found <b>${risks.length}</b> commercial trap${risks.length>1?'s':''}: `+risks.map(r=>`${esc(r.tr[0].toLowerCase())} <span style="color:var(--mut)">(§${esc(r.id)})</span>`).join(', '):'found no commercial traps');
   // 5 Planner
   start();const MON='january february march april may june july august september october november december'.split(' ');let due=null;
