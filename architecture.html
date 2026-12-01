@@ -123,9 +123,9 @@ footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
   <p class="sub">Type or pick a sentence. The transformer turns it into 384 numbers and finds the sizing question it answers.</p>
   <div class="try">
     <div class="panel">
-      <textarea id="sent" rows="3">Our sizing estimate is roughly sixteen compute nodes across the two clusters.</textarea>
+      <textarea id="sent" rows="3" placeholder="Type any sentence from an RFP, or pick an example below"></textarea>
       <div class="chips" id="chips"></div>
-      <button class="btn" id="go">Read with AI</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="go">Read with AI</button><button class="btn ghost" id="more">More examples</button></div>
       <div class="status"><span class="dot" id="dot"></span><span id="st">Model loads on first use (about 38 MB, then cached).</span></div>
     </div>
     <div class="panel" id="out"><h3>Result</h3><p class="note">The meaning vector and the best-matching sizing questions appear here.</p></div>
@@ -232,8 +232,21 @@ const DRV=[
  ['Hypercare period','How many weeks of hypercare or post go-live support are expected?','weeks'],
  ['Training sessions','How many training sessions or workshops must be delivered?','sessions'],
  ['Named users','How many users will use the platform?','users']];
-const EX=['Our sizing estimate is roughly sixteen compute nodes across the two clusters.','The estate is made up of twenty-two separately deployable services built with Spring Boot.','After cutover, the partner shall stay on for six weeks to stabilise the platform.','Around 40 virtual machines will move to the cloud in three waves.','Plan for four workshops for operations and development teams.'];
-$('#chips').innerHTML=EX.map((e,i)=>`<button class="chip" data-i="${i}">${esc(e.length>58?e.slice(0,56)+'…':e)}</button>`).join('');
+const POOL=[
+ 'The platform runs NN Java microservices that must be containerised.','We expect around NN worker nodes across production and test.','The solution needs NN separate Kubernetes clusters.',
+ 'There are NN WebLogic domains in the current estate.','Roughly NN managed servers must be upgraded to the new release.','The integration layer has NN SOA composites to migrate.',
+ 'The vendor shall build NN integrations between the ERP and the billing system.','NN Oracle databases must be upgraded with minimal downtime.','About NN terabytes of historical data must be migrated.',
+ 'NN virtual machines will move to the cloud in three waves.','The customer expects NN weeks of hypercare after go-live.','Plan for NN training workshops for the support team.',
+ 'Around NN users will log in to the new portal every day.','We need separate development, test and production environments, NN in total.',
+ 'Single sign-on is required for NN applications.','The bidder shall migrate NN interfaces from the old message bus.','NN reports must be rebuilt on the new platform.',
+ 'Our estate has NN application servers running on ageing hardware.','The new platform must support NN concurrent users at peak.','Approximately NN databases run on the current Exadata.',
+ 'The programme includes NN pilot sites before full rollout.','The partner shall deliver NN knowledge-transfer sessions.','A further NN microservices are planned for next year.'];
+const WORDS=['two','three','four','five','six','eight','ten','twelve','fifteen','sixteen','twenty','twenty-two','thirty','forty'];
+let EX=[];
+function deal(){const r=()=>Math.random();EX=POOL.slice().sort(()=>r()-.5).slice(0,5).map(t=>{const n=r()<.35?WORDS[Math.floor(r()*WORDS.length)]:String(Math.round(2+r()*r()*120));return t.replace('NN',n).replace(/^([a-z])/,c=>c.toUpperCase())});
+  $('#chips').innerHTML=EX.map((e,i)=>`<button class="chip" data-i="${i}">${esc(e.length>58?e.slice(0,56)+'…':e)}</button>`).join('')}
+deal();
+$('#more').addEventListener('click',deal);
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#sent').value=EX[+b.dataset.i];run()});
 const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
 function norm(s){return s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi,(m,a,b)=>W[a.toLowerCase()]+W[b.toLowerCase()]).replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi,m=>W[m.toLowerCase()])}
