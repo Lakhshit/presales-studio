@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the AI · Presales Studio</title>
+<meta name="description" content="AI built for presales: reads the RFP, spots the commercial traps, sizes and prices the work, and predicts the chance of winning. Runs on your device.">
+<link rel="icon" href="/assets/favicon.svg">
+<style>
+/* VOICE: confident engineering showcase, few words, things you can try.
+   IDEA: a live control room: every block of the system can be opened, and the AI runs in front of you.
+   PICTURE: clickable system map with moving data, a live neural-network reader, an agent replay, two ML playgrounds.
+   COLOUR and TYPE: the site's warm charcoal, red for AI, teal for data that stays, gold for simulation; serif headings, sans body.
+   LAYOUT: compact header and figures, then one interactive panel per band. */
+:root{--ink:#171413;--ink2:#211c1a;--ink3:#2c2624;--line:#3a3330;--mut:#b9afa9;--txt:#efeae6;--red:#C74634;--red2:#E8735F;--teal:#3FA19C;--teal2:#6CC3BE;--gold:#D9A441;--serif:Cambria,"Iowan Old Style",Georgia,serif;--sans:Calibri,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--txt);font:17px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--red2)}
+h1,h2,h3{font-family:var(--serif);color:#fff;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,2.8vw,34px)}h3{font-size:19px}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--ink2)}
+.top{display:flex;align-items:center;gap:14px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--red),#8f2b1f);display:grid;place-items:center;font-weight:800;color:#fff}
+.brand b{font-family:var(--serif);color:#fff;font-size:19px;display:block;line-height:1.1}.brand small{color:var(--mut);letter-spacing:.12em;font-size:11px}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.top nav a{color:var(--txt);text-decoration:none;padding:9px 14px;border-radius:9px;min-height:40px;display:flex;align-items:center}
+.top nav a.cta{background:var(--red);color:#fff;font-weight:700}
+.lede{color:var(--mut);font-size:18px;max-width:60ch;margin:12px 0 0}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px}
+.figs div{padding:16px 14px;border-left:1px solid var(--line)}.figs div:first-child{border-left:0;padding-left:0}
+.figs b{display:block;font:700 clamp(26px,3vw,38px)/1 var(--serif);color:#fff}.figs span{color:var(--mut);font-size:14px}
+.sub{color:var(--mut);margin:8px 0 18px;max-width:62ch}
+.panel{background:var(--ink3);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,2vw,22px)}
+.map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.map svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node rect{transition:fill .2s,stroke .2s}
+.node:hover rect,.node:focus rect{stroke:var(--gold)}.node.on rect{fill:rgba(217,164,65,.14);stroke:var(--gold);stroke-width:2}
+.node:focus{outline:none}
+.det{background:var(--ink);border:1px solid var(--line);border-radius:14px;padding:18px}
+.det .tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:10px;background:rgba(199,70,52,.16);color:var(--red2)}
+.det ul{padding-left:18px;margin:10px 0 0}.det li{margin:6px 0}
+.hint{color:var(--mut);font-size:14px;margin-top:10px}
+.flow{stroke-dasharray:6 7;animation:fl 1.4s linear infinite}@keyframes fl{to{stroke-dashoffset:-26}}
+.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+textarea,input[type=text]{width:100%;font:16px/1.5 var(--sans);background:var(--ink);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 14px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{font:700 16px var(--sans);border:0;border-radius:11px;padding:12px 20px;min-height:46px;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn:disabled{opacity:.55;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:14px var(--sans);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt);cursor:pointer;min-height:38px;text-align:left}
+.chip:hover{border-color:var(--red2)}
+.status{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;margin-top:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:#7a6f6b;flex:none}.dot.ok{background:var(--teal)}.dot.busy{background:var(--gold);animation:pu 1s infinite}
+@keyframes pu{50%{box-shadow:0 0 0 6px rgba(217,164,65,.25)}}
+.vec{display:grid;grid-template-columns:repeat(96,1fr);height:46px;border-radius:8px;overflow:hidden;margin:8px 0 14px;background:var(--ink)}
+.vec i{display:block}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:8px;border-radius:5px;background:var(--line);margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold))}
+.row b.v{font-family:var(--serif);font-size:18px;text-align:right}
+.found{background:rgba(63,161,156,.14);border:1px solid rgba(63,161,156,.5);border-radius:12px;padding:12px 14px;margin-top:6px}
+.found b{font-family:var(--serif);font-size:24px;color:#fff}
+.agents{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.ag{border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;font-size:13px;color:var(--mut);transition:all .3s}
+.ag b{display:block;color:var(--txt);font-size:14px;margin-top:6px}
+.ag .n{width:30px;height:30px;border-radius:50%;margin:0 auto;display:grid;place-items:center;border:1px solid var(--line);font-weight:700}
+.ag.run{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,164,65,.15);transform:translateY(-3px)}.ag.run .n{background:var(--gold);color:#171413}
+.ag.done{border-color:rgba(63,161,156,.6)}.ag.done .n{background:var(--teal);color:#fff;border-color:var(--teal)}
+.log{margin-top:14px;display:grid;gap:6px;min-height:60px}
+.log div{border-left:3px solid var(--teal);padding:4px 10px;background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;font-size:15px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(-6px)}}
+.ml{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.ctl{display:grid;grid-template-columns:150px minmax(0,1fr) 54px;gap:10px;align-items:center;margin:10px 0;font-size:15px}
+.ctl output{text-align:right;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--red);min-height:30px}
+.tog{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:15px;min-height:36px}
+.tog input{width:20px;height:20px;accent-color:var(--red)}
+.ringw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.contrib{flex:1;min-width:200px}
+.cb{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px;margin:5px 0}
+.cb .t{display:flex;height:9px;background:var(--ink);border-radius:5px;overflow:hidden;justify-content:center}
+.cb .t i{display:block;height:100%}.cb .neg{background:var(--red2);margin-left:auto}.cb .pos{background:var(--teal)}.cb .mid{width:2px;background:var(--mut)}
+.mcf{position:relative;height:220px;margin-top:8px}.mcf svg{position:absolute;inset:0;width:100%;height:100%}
+.big{font:700 clamp(30px,4vw,44px)/1 var(--serif);color:#fff}
+.trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.trust div{border:1px solid var(--line);border-radius:14px;padding:16px}.trust b{display:block;color:#fff;margin-bottom:4px}.trust span{color:var(--mut);font-size:15px}
+.bound{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.bound div{border-radius:14px;padding:14px 16px;font-size:15px}.bound .s{border:1px solid rgba(63,161,156,.6)}.bound .l{border:1px solid rgba(232,115,95,.6)}
+.bound ul{margin:6px 0 0;padding-left:18px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.jump a{font-size:14px;text-decoration:none;color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px;display:inline-flex;align-items:center}
+.jump a:hover{border-color:var(--red2);color:#fff}
+.kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red2);margin-bottom:8px}
+.kicker.ml{color:var(--gold)}.kicker.tl{color:var(--teal2)}
+.pain{display:block;margin:10px 0 14px;color:var(--mut);font-size:15.5px;max-width:78ch;border-left:3px solid var(--red2);padding:2px 0 2px 12px}
+.pain b{color:#fff;font-weight:700;margin-right:4px}
+.trap{border-radius:14px;padding:16px;border:1px solid var(--line);background:var(--ink);margin-top:10px;animation:in .35s ease}
+.trap.hi{border-color:rgba(232,115,95,.7);background:linear-gradient(180deg,rgba(199,70,52,.14),var(--ink))}
+.trap.md{border-color:rgba(217,164,65,.7);background:linear-gradient(180deg,rgba(217,164,65,.10),var(--ink))}
+.trap.ok{border-color:rgba(63,161,156,.6);background:linear-gradient(180deg,rgba(63,161,156,.10),var(--ink))}
+.sev{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.sev.hi{background:rgba(199,70,52,.25);color:#FFB3A6}.sev.md{background:rgba(217,164,65,.22);color:#F3D38E}.sev.ok{background:rgba(63,161,156,.22);color:#9EE0DB}
+.trap h3{font-size:22px;margin:2px 0 10px}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tgrid div{background:rgba(255,255,255,.03);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.tgrid small{display:block;color:var(--mut);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.price{display:flex;gap:16px;align-items:center;margin-top:10px;font-size:14.5px;color:var(--mut)}
+.price b{font-family:var(--serif);font-size:22px;color:#fff}
+.doc{background:#F7F3EF;color:#2a2422;border-radius:14px;padding:18px 20px;font:15px/1.6 Georgia,Cambria,serif;max-height:440px;overflow:auto}
+.doc h4{font:700 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#8a7f7a;margin:0 0 8px}
+.doc p{margin:0 0 6px;padding:3px 6px;border-radius:6px;transition:background .3s,box-shadow .3s}
+.doc p.h1{background:rgba(217,164,65,.38);box-shadow:inset 3px 0 0 #C74634}.doc p.h2{background:rgba(217,164,65,.18)}
+.doc p .sc{float:right;font:700 12px var(--sans);color:#C74634;margin-left:8px}
+.askrow{display:flex;gap:10px}.askrow input{flex:1}
+.ans{margin-top:12px;font-size:15px}
+.ans .a1{background:rgba(63,161,156,.12);border:1px solid rgba(63,161,156,.5);border-radius:12px;padding:12px 14px}
+.ans .a1 b{color:#fff}
+.tb{display:grid;gap:8px;margin-top:6px}
+.tbr{display:grid;grid-template-columns:minmax(0,1.3fr) 70px minmax(0,2fr) 64px;gap:10px;align-items:center;font-size:14.5px}
+.tbr input{width:100%;background:var(--ink);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:14px var(--sans);text-align:right}
+.tbar{position:relative;height:14px;background:var(--ink);border-radius:7px;overflow:hidden}
+.tbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tbar .m{background:rgba(232,115,95,.55)}.tbar .a{background:linear-gradient(90deg,var(--teal),var(--teal2))}
+.tbr .ai{color:var(--teal2);font-weight:700;text-align:right}
+.tsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.tsum div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.tsum b{display:block;font:700 clamp(26px,3vw,36px)/1.1 var(--serif);color:#fff}.tsum span{color:var(--mut);font-size:14px}
+.tsum div.hl{border-color:rgba(63,161,156,.6);background:rgba(63,161,156,.08)}
+@media(max-width:900px){.tgrid,.tsum{grid-template-columns:1fr}.tbr{grid-template-columns:minmax(0,1fr) 60px 50px}.tbr .tbar{grid-column:1/-1;order:5}}
+footer{color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+.note{color:var(--mut);font-size:13.5px;margin-top:10px}
+@media(max-width:900px){.map,.try,.ml{grid-template-columns:1fr}.agents{grid-template-columns:repeat(3,minmax(0,1fr))}.trust{grid-template-columns:1fr 1fr}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(3){border-left:0;padding-left:0}}
+@media(max-width:600px){.trust,.bound{grid-template-columns:1fr}.ctl{grid-template-columns:110px minmax(0,1fr) 48px}.top nav a:not(.cta){display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><a href="/" style="display:flex;gap:12px;align-items:center;text-decoration:none"><span class="logo">PS</span><span class="brand"><b>Presales Studio</b><small>BY LAKHSHIT</small></span></a>
+<nav><a href="/">Home</a><a href="/#how">How it works</a><a class="cta" href="/login.html">Sign in</a></nav></div>
+
+<header class="band"><div class="wrap">
+  <span class="kicker">AI built for presales</span>
+  <h1>Inside the AI</h1>
+  <p class="lede">It reads the RFP, spots the commercial traps, sizes and prices the work, and tells you your chance of winning. Everything runs on your device. Try each part below.</p>
+  <div class="figs" id="figs" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div><b data-n="22" data-s="M">0</b><span>neural network parameters</span></div>
+    <div><b data-n="9">0</b><span>AI agents working one bid</span></div>
+    <div><b data-n="10000">0</b><span>simulations per estimate</span></div>
+    <div><b data-n="30" data-s=" min">0</b><span>to a priced fast-track quote</span></div>
+    <div><b data-n="0" data-z="1">0</b><span>customer files uploaded</span></div>
+  </div>
+  <nav class="jump" aria-label="On this page"><a href="#live">Read the RFP</a><a href="#trap">Spot the trap</a><a href="#ask">Ask the RFP</a><a href="#agents">Nine agents</a><a href="#ml">Win &amp; deliver</a><a href="#time">Time back</a><a href="#map">How it fits</a><a href="#trust">Trust</a></nav>
+</div></header>
+
+
+
+<section class="band" id="live"><div class="wrap">
+  <span class="kicker">Deep learning · live</span>
+  <h2>Read the RFP by meaning</h2>
+  <p class="pain"><b>The presales problem:</b> sizing numbers hide in long sentences, written a hundred different ways. Miss one and the quote is wrong.</p>
+  <p class="sub">Type or pick a sentence. A transformer neural network turns it into 384 numbers and finds the sizing question it answers, even with no keywords in common.</p>
+  <div class="try">
+    <div class="panel">
+      <textarea id="sent" rows="3" placeholder="Type any sentence from an RFP, or pick an example below"></textarea>
+      <div class="chips" id="chips"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="go">Read with AI</button><button class="btn ghost" id="more">More examples</button></div>
+      <div class="status"><span class="dot" id="dot"></span><span id="st">Model loads on first use (about 38 MB, then cached).</span></div>
+    </div>
+    <div class="panel" id="out"><h3>Result</h3><p class="note">The meaning vector and the best-matching sizing questions appear here.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="trap"><div class="wrap">
+  <span class="kicker">Deep learning · live</span>
+  <h2>Spot the commercial trap</h2>
+  <p class="pain"><b>The presales problem:</b> one clause buried on page 40, unlimited liability or penalties for delay, can wipe out the margin of the whole deal.</p>
+  <p class="sub">Paste a contract clause or pick one. The neural network compares its meaning with known trap patterns and tells you the risk, the question to ask and what it could cost.</p>
+  <div class="try">
+    <div class="panel">
+      <textarea id="tsent" rows="4" placeholder="Paste any clause from an RFP or contract"></textarea>
+      <div class="chips" id="tchips"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="tgo">Check the clause</button><button class="btn ghost" id="tmore">More clauses</button></div>
+      <div class="status"><span class="dot" id="tdot"></span><span id="tst">Uses the same on-device neural network.</span></div>
+    </div>
+    <div class="panel" id="tout"><h3>Risk read-out</h3><p class="note">The trap type, how serious it is, the clarification to raise and a priced risk for the estimate appear here.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap">
+  <span class="kicker">Deep learning · live</span>
+  <h2>Ask the RFP a question</h2>
+  <p class="pain"><b>The presales problem:</b> “Is pen testing ours?” “What if we go live late?” Answers sit somewhere in 80 pages, and someone has to find them before the bid call.</p>
+  <p class="sub">Ask in plain English. The AI finds the sentences that answer it and highlights them in the document. It quotes; it never makes anything up.</p>
+  <div class="try">
+    <div class="panel">
+      <div class="askrow"><input type="text" id="q" placeholder="e.g. Who handles change management?"><button class="btn" id="qgo">Ask</button></div>
+      <div class="chips" id="qchips"></div>
+      <div class="status"><span class="dot" id="qdot"></span><span id="qst">Sample RFP from a made-up customer.</span></div>
+      <div class="ans" id="qans"></div>
+    </div>
+    <div class="doc" id="doc"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="agents"><div class="wrap">
+  <span class="kicker tl">Agentic AI</span>
+  <h2>Nine agents work the bid together</h2>
+  <p class="pain"><b>The presales problem:</b> the first days of every bid go on reading, extracting, chasing questions and building the estimate, before any real thinking starts.</p>
+  <p class="sub">Replay of a measured run on a sample RFP: 6.5 seconds. Confident work is applied; anything uncertain waits for a person.</p>
+  <div class="panel">
+    <div class="agents" id="ags"></div>
+    <div style="margin-top:14px"><button class="btn" id="play">▶ Replay the run</button></div>
+    <div class="log" id="log"></div>
+  </div>
+</div></section>
+
+<section class="band" id="ml"><div class="wrap">
+  <span class="kicker ml">Machine learning · simulation</span>
+  <h2>Will we win? Can we deliver within the quote?</h2>
+  <p class="pain"><b>The presales problem:</b> bid decisions and contingency are usually gut feel. Too low and delivery loses money; too high and the bid loses.</p>
+  <p class="sub">The same models the app uses. Move the inputs and watch them respond.</p>
+  <div class="ml">
+    <div class="panel"><h3>Win probability</h3><p class="note" style="margin-top:4px">Bayesian logistic regression · starting weights shown; in the app it retrains on real outcomes</p>
+      <div id="wctl"></div>
+      <p class="note" style="margin:6px 0 10px">Bars show what moves the chance compared with a typical bid.</p><div class="ringw"><svg id="ring" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Win probability"></svg><div class="contrib" id="contrib"></div></div>
+    </div>
+    <div class="panel"><h3>Monte Carlo risk simulation</h3><p class="note" style="margin-top:4px">10,000 simulated projects on a sample estimate, rerun on every change</p>
+      <div id="mctl"></div>
+      <div style="display:flex;gap:18px;align-items:baseline;flex-wrap:wrap"><span class="big" id="pw">–</span><span class="note" id="pwt"></span></div>
+      <div class="mcf"><svg id="hist" role="img" aria-label="Distribution of simulated project effort"></svg></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="time"><div class="wrap">
+  <span class="kicker tl">Your numbers</span>
+  <h2>Time back for the bid team</h2>
+  <p class="pain"><b>The point:</b> the AI does the reading, extracting and first drafts; people spend their time checking, deciding and winning.</p>
+  <p class="sub">Indicative hours for a mid-size RFP. Change them to your team's figures; the totals update.</p>
+  <div class="panel">
+    <div class="tbr" style="color:var(--mut);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700"><span>Task</span><span style="text-align:right">Manual h</span><span>Manual vs with AI (your check time)</span><span style="text-align:right">With AI</span></div>
+    <div class="tb" id="tbrows"></div>
+    <div class="ctl" style="grid-template-columns:150px minmax(0,1fr) 64px;margin-top:16px"><label for="bids">Bids per year</label><input type="range" id="bids" min="5" max="200" value="40"><output id="obids"></output></div>
+    <div class="tsum" id="tsum"></div>
+  </div>
+</div></section>
+
+<section class="band" id="map"><div class="wrap">
+  <span class="kicker tl">How it fits together</span>
+  <h2>From RFP to quote, inside your browser</h2>
+  <p class="sub">Select any block to see what it does.</p>
+  <div class="map">
+    <div class="panel"><svg id="sys" viewBox="0 0 760 470" role="img" aria-label="System map: secure hosting delivers encrypted files to the browser; inside the browser, sign-in, workflow, document readers, estimation engine, AI layer and storage; RFP files come in and bid outputs go out; nothing is uploaded."></svg></div>
+    <div class="det" id="det" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="trust"><div class="wrap">
+  <h2>Built to be trusted</h2>
+  <div class="trust" style="margin-top:16px">
+    <div><b>Human in the loop</b><span>Only confident results apply; the rest wait for a person.</span></div>
+    <div><b>Evidence attached</b><span>Every suggestion carries its RFP sentence and a score.</span></div>
+    <div><b>Full audit trail</b><span>Every AI action is logged with who decided.</span></div>
+    <div><b>Learns from you</b><span>Accept and reject choices retune the thresholds.</span></div>
+  </div>
+  <div class="bound">
+    <div class="s"><b>Stays on the device</b><ul><li>RFP documents and extracted text</li><li>Estimates, prices, risks, AI results</li></ul></div>
+    <div class="l"><b>Over the network</b><ul><li>Encrypted application files, downloaded</li><li>No uploads, no external AI services</li></ul></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Presales Studio by Lakhshit · Inside the AI. Examples use made-up customers; time figures are indicative and editable.<br>Oracle, Java and related product names are trademarks of Oracle and/or its affiliates.</div></footer>
+
+<script src="/assets/ai-core.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- figures count-up ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.disconnect();
+  document.querySelectorAll('#figs b').forEach(b=>{const n=+b.dataset.n,s=b.dataset.s||'';if(reduce||!n){b.textContent=n.toLocaleString()+s;return}
+    let t0=null;const step=t=>{t0=t0||t;const k=Math.min(1,(t-t0)/1200),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v.toLocaleString()+s;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}));
+io.observe($('#figs'));
+
+/* ---------- system map ---------- */
+const N=[
+ {k:'host',x:250,y:10,w:260,h:52,t:'Secure hosting',s:'encrypted files only',tag:'Delivery',d:['Serves the site and the encrypted application','Holds no customer data and runs no code','AI model files are cached after the first visit']},
+ {k:'ext',x:580,y:10,w:170,h:52,t:'External AI services',s:'not used',tag:'Blocked',d:['No calls to cloud AI or chat services','No uploads of RFPs, estimates or prices','All intelligence runs on the device']},
+ {k:'in',x:10,y:170,w:130,h:60,t:'RFP files',s:'PDF · Word · Excel',tag:'Input',d:['Dropped into the browser','Read and parsed on the device','Never sent anywhere']},
+ {k:'team',x:10,y:250,w:130,h:60,t:'Bid team',s:'3 roles',tag:'People',d:['Presales builds the bid','Reviewers approve solution, commercial and legal','Admin gives final sign-off']},
+ {k:'auth',x:190,y:110,w:380,h:44,t:'Sign-in and decryption',s:'',tag:'Security',d:['Each account unlocks its own wrapped key','The app is decrypted in memory, never stored','Sessions expire after 12 hours']},
+ {k:'flow',x:190,y:164,w:380,h:44,t:'Fast track or full 18-step bid',s:'',tag:'Process',d:['Fast track: six AI-led steps to a priced quote','Full bid: qualify, understand, solution, estimate, price, govern, close','Switch at any time without losing work']},
+ {k:'read',x:190,y:218,w:118,h:110,t:'Readers',s:'documents',tag:'Parsing',d:['Text from PDF, Word and Excel','Requirements and sizing rules','Every number keeps its source sentence']},
+ {k:'eng',x:321,y:218,w:118,h:110,t:'Estimator',s:'PERT · P80',tag:'Engine',d:['220 benchmarked activities','Three-point estimates at 80% confidence','Rates, margin and approval levels']},
+ {k:'ai',x:452,y:218,w:118,h:110,t:'AI layer',s:'DL · ML · agents',tag:'Artificial intelligence',ai:1,d:['Transformer neural network reads RFPs by meaning','Nine agents prepare the bid','ML predicts win probability; Monte Carlo prices risk']},
+ {k:'store',x:190,y:340,w:380,h:44,t:'On-device storage',s:'',tag:'Data',d:['Bids and AI audit trail stay in the browser','Shared only by exporting a project file','Model cached for instant reuse']},
+ {k:'out',x:620,y:170,w:130,h:140,t:'Outputs',s:'SAE · proposal',tag:'Deliverables',d:['Estimate workbook with live formulas','Proposal and handover pack','Project file for review and backup']}
+];
+function drawMap(){
+  let h='<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6CC3BE"/></marker></defs>';
+  h+='<rect x="176" y="96" width="408" height="300" rx="16" fill="none" stroke="#E8735F" stroke-width="2"/><text x="190" y="414" fill="#E8735F" font-size="13" font-weight="700">Your browser: data never leaves this line</text>';
+  h+='<path class="flow" d="M380 62V106" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/>';
+  h+='<path d="M584 110L640 62" stroke="#E8735F" stroke-width="2" stroke-dasharray="5 5"/><g stroke="#E8735F" stroke-width="3"><line x1="604" y1="78" x2="618" y2="92"/><line x1="618" y1="78" x2="604" y2="92"/></g>';
+  h+='<path class="flow" d="M140 200H186" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/><path class="flow" d="M140 280H186" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/><path class="flow" d="M570 240H616" stroke="#6CC3BE" stroke-width="2" fill="none" marker-end="url(#m)"/>';
+  h+=N.map(n=>{const c=n.k==='ext'?'#E8735F':n.ai?'#C74634':'#5b514d',fill=n.ai?'rgba(199,70,52,.14)':'rgba(255,255,255,.03)',mid=n.x+n.w/2,two=!!n.s,ty=n.y+n.h/2+(two?-4:5);
+    return `<g class="node" data-k="${n.k}" tabindex="0" role="button" aria-label="${esc(n.t)}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="${fill}" stroke="${c}" ${n.k==='ext'?'stroke-dasharray="5 4"':''}/><text x="${mid}" y="${ty}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" font-family="Calibri,Segoe UI,Arial">${esc(n.t)}</text>${two?`<text x="${mid}" y="${ty+18}" text-anchor="middle" fill="#B9AFA9" font-size="12" font-family="Calibri,Segoe UI,Arial">${esc(n.s)}</text>`:''}</g>`}).join('');
+  $('#sys').innerHTML=h;
+  $('#sys').querySelectorAll('.node').forEach(g=>{g.addEventListener('click',()=>pick(g.dataset.k));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g.dataset.k)}})});
+}
+function pick(k){const n=N.find(x=>x.k===k);$('#sys').querySelectorAll('.node').forEach(g=>g.classList.toggle('on',g.dataset.k===k));
+  $('#det').innerHTML=`<span class="tag">${esc(n.tag)}</span><h3>${esc(n.t)}</h3><ul>${n.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Select another block to compare.</p>`}
+drawMap();pick('ai');
+
+/* ---------- live neural network ---------- */
+const DRV=[
+ ['Applications / microservices to containerise','How many applications or microservices need to be containerised?','apps'],
+ ['Kubernetes clusters','How many Kubernetes clusters are required?','clusters'],
+ ['Worker nodes (total)','How many worker nodes or compute nodes are needed in total?','nodes'],
+ ['Environments','How many environments (production, test, development) are required?','environments'],
+ ['WebLogic domains','How many WebLogic domains are in scope?','domains'],
+ ['Managed servers','How many application or managed servers need upgrading?','servers'],
+ ['SOA composites','How many SOA composites must be migrated?','composites'],
+ ['Integrations','How many integrations or interfaces must be built?','integrations'],
+ ['Databases to migrate','How many databases must be upgraded or migrated?','databases'],
+ ['Data volume','How much data must be migrated, in terabytes?','TB'],
+ ['Virtual machines to migrate','How many virtual machines will move to the cloud?','VMs'],
+ ['Hypercare period','How many weeks of hypercare or post go-live support are expected?','weeks'],
+ ['Training sessions','How many training sessions or workshops must be delivered?','sessions'],
+ ['Named users','How many users will use the platform?','users']];
+const POOL=[
+ 'The platform runs NN Java microservices that must be containerised.','We expect around NN worker nodes across production and test.','The solution needs NN separate Kubernetes clusters.',
+ 'There are NN WebLogic domains in the current estate.','Roughly NN managed servers must be upgraded to the new release.','The integration layer has NN SOA composites to migrate.',
+ 'The vendor shall build NN integrations between the ERP and the billing system.','NN Oracle databases must be upgraded with minimal downtime.','About NN terabytes of historical data must be migrated.',
+ 'NN virtual machines will move to the cloud in three waves.','The customer expects NN weeks of hypercare after go-live.','Plan for NN training workshops for the support team.',
+ 'Around NN users will log in to the new portal every day.','We need separate development, test and production environments, NN in total.',
+ 'Single sign-on is required for NN applications.','The bidder shall migrate NN interfaces from the old message bus.','NN reports must be rebuilt on the new platform.',
+ 'Our estate has NN application servers running on ageing hardware.','The new platform must support NN concurrent users at peak.','Approximately NN databases run on the current Exadata.',
+ 'The programme includes NN pilot sites before full rollout.','The partner shall deliver NN knowledge-transfer sessions.','A further NN microservices are planned for next year.'];
+const WORDS=['two','three','four','five','six','eight','ten','twelve','fifteen','sixteen','twenty','twenty-two','thirty','forty'];
+let EX=[];
+function deal(){const r=()=>Math.random();EX=POOL.slice().sort(()=>r()-.5).slice(0,5).map(t=>{const n=r()<.35?WORDS[Math.floor(r()*WORDS.length)]:String(Math.round(2+r()*r()*120));return t.replace('NN',n).replace(/^([a-z])/,c=>c.toUpperCase())});
+  $('#chips').innerHTML=EX.map((e,i)=>`<button class="chip" data-i="${i}">${esc(e.length>58?e.slice(0,56)+'…':e)}</button>`).join('')}
+deal();
+$('#more').addEventListener('click',deal);
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#sent').value=EX[+b.dataset.i];run()});
+const W={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100};
+function norm(s){return s.replace(/\b(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[\s-](one|two|three|four|five|six|seven|eight|nine)\b/gi,(m,a,b)=>W[a.toLowerCase()]+W[b.toLowerCase()]).replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\b/gi,m=>W[m.toLowerCase()])}
+function numFor(s,d){const t=norm(s).replace(/^\s*\d+(\.\d+)+\s+/,''),kw=(d[0]+' '+d[2]+' '+d[1]).toLowerCase().split(/\W+/).filter(w=>w.length>2).map(w=>w.slice(0,5));let best=null,bs=-1,m;const rx=/\d+(?:\.\d+)?/g;
+  while((m=rx.exec(t))){const v=+m[0];if(v>=1990&&v<=2100)continue;const ctx=t.slice(Math.max(0,m.index-40),m.index+50).toLowerCase().split(/\W+/).map(w=>w.slice(0,5));const sc=ctx.filter(w=>kw.includes(w)).length;if(sc>bs){bs=sc;best=v}}return best}
+let dv=null,loading=null;
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('load failed'));document.head.appendChild(s)})}
+async function ensure(){if(dv)return true;if(loading)return loading;
+  loading=(async()=>{const N=window.PS_NLP;if(!N){$('#st').textContent='The AI engine could not start in this browser.';return false}
+    $('#dot').className='dot busy';$('#st').textContent='Loading the neural network…';const t0=performance.now();
+    try{await initN();
+      dv=await N.embed(DRV.map(d=>d[0]+'. '+d[1]));$('#dot').className='dot ok';$('#st').textContent='Neural network ready on this device · loaded in '+((performance.now()-t0)/1000).toFixed(1)+' s'+(N.fromCache?' (cached)':'');return true}
+    catch(e){$('#dot').className='dot';$('#st').textContent='The model could not load here: '+e.message;loading=null;return false}})();
+  return loading}
+async function run(){const s=$('#sent').value.trim();if(!s)return;$('#go').disabled=true;
+  if(!(await ensure())){$('#go').disabled=false;return}
+  const N=window.PS_NLP,t0=performance.now(),v=await N.embed(s.replace(/^\s*\d+(\.\d+)+\s+/,'')),ms=performance.now()-t0;
+  const rk=DRV.map((d,i)=>({d,s:N.cos(v,dv[i])})).sort((a,b)=>b.s-a.s).slice(0,3);
+  let cells='';const mx=Math.max(...Array.from(v).map(Math.abs));for(let i=0;i<96;i++){const a=(v[i*4]+v[i*4+1]+v[i*4+2]+v[i*4+3])/4/mx*2.2,c=Math.max(-1,Math.min(1,a));cells+=`<i style="background:${c>=0?`rgba(217,164,65,${(.15+c*.85).toFixed(2)})`:`rgba(63,161,156,${(.15-c*.85).toFixed(2)})`}"></i>`}
+  const top=rk[0],n=numFor(s,top.d);
+  $('#out').innerHTML=`<h3>Result</h3><p class="note">Meaning vector (384 numbers, grouped) · computed in ${ms.toFixed(0)} ms</p><div class="vec">${cells}</div>`+
+   rk.map(r=>`<div class="row"><div>${esc(r.d[0])}<div class="bar"><i style="width:${Math.max(4,Math.round(r.s*100))}%"></i></div></div><b class="v">${Math.round(r.s*100)}%</b></div>`).join('')+
+   (n!==null&&top.s>=0.35?`<div class="found">Reads as <b>${esc(top.d[0])} = ${n}</b> ${esc(top.d[2])}</div>`:`<div class="found">No confident sizing value: this sentence would become a clarification question.</div>`);
+  $('#go').disabled=false}
+$('#go').addEventListener('click',run);
+
+/* ---------- agents replay ---------- */
+const AG=[['Reader','Read 23 sentences · 4 sizing values found'],['Scoper','Applied 16 nodes and 22 services · 2 left for review'],['Clarifier','Raised 13 questions, 5 from vague wording'],['Risk analyst','Added 2 risks with evidence: fixed price, hard go-live date'],['Planner','Built an 11-task bid plan · 59 days to submission'],['Responder','Drafted 9 compliance responses · matched 1 security answer'],['Estimator','Quote 99 days · 73% chance to deliver within it'],['Strategist','Win probability 25% provisional · biggest lever: win themes'],['Reviewer','19 decisions handed to the bid team']];
+$('#ags').innerHTML=AG.map((a,i)=>`<div class="ag" id="ag${i}"><div class="n">${i+1}</div><b>${a[0]}</b></div>`).join('');
+let playing=false;
+async function play(){if(playing)return;playing=true;$('#play').disabled=true;$('#log').innerHTML='';AG.forEach((a,i)=>$('#ag'+i).className='ag');
+  for(let i=0;i<AG.length;i++){$('#ag'+i).className='ag run';await new Promise(r=>setTimeout(r,reduce?0:650));$('#ag'+i).className='ag done';$('#log').insertAdjacentHTML('beforeend',`<div><b>${AG[i][0]}</b> · ${esc(AG[i][1])}</div>`)}
+  playing=false;$('#play').disabled=false;$('#play').textContent='↻ Replay'}
+$('#play').addEventListener('click',play);
+new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){o.disconnect();play()}}),{threshold:.4}).observe($('#ags'));
+
+/* ---------- win probability ---------- */
+const F=[['bid','Bid score',70,'%',3.0,.7],['comply','Requirements met',85,'%',1.0,.85],['clar','Scope confirmed',70,'%',.8,.7],['themes','Win themes',2,'',.6/3,2],['margin','Deal margin',25,'%',-1.5,.25]];
+$('#wctl').innerHTML=F.map(f=>`<div class="ctl"><label for="w_${f[0]}">${f[1]}</label><input type="range" id="w_${f[0]}" min="0" max="${f[0]==='themes'?3:f[0]==='margin'?45:100}" value="${f[2]}"><output id="o_${f[0]}"></output></div>`).join('')+`<label class="tog"><input type="checkbox" id="w_inc"> Incumbent is bidding</label>`;
+function win(){const x=F.map(f=>{const v=+$('#w_'+f[0]).value;$('#o_'+f[0]).textContent=v+f[3];return f[0]==='themes'?v:v/100});const inc=$('#w_inc').checked?1:0;
+  let z=-4.15+inc*-0.7;const parts=F.map((f,i)=>{const w=f[0]==='themes'?f[4]:f[4],base=f[0]==='themes'?f[5]:f[5];z+=w*x[i];return{l:f[1],e:w*(x[i]-base)}});parts.push({l:'Incumbent',e:-0.7*inc});
+  const p=1/(1+Math.exp(-z)),R=54,C=2*Math.PI*R,col=p>=.6?'#3FA19C':p>=.4?'#D9A441':'#E8735F';
+  $('#ring').innerHTML=`<circle cx="70" cy="70" r="${R}" fill="none" stroke="#3a3330" stroke-width="13"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="${col}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="76" text-anchor="middle" fill="#fff" font-size="28" font-weight="700" font-family="Cambria,Georgia,serif">${Math.round(p*100)}%</text><text x="70" y="96" text-anchor="middle" fill="#B9AFA9" font-size="11" font-family="Calibri,Arial">win chance</text>`;
+  const mx=Math.max(.01,...parts.map(q=>Math.abs(q.e)));
+  $('#contrib').innerHTML=parts.map(q=>{const w=Math.abs(q.e)/mx*48;return`<div class="cb"><span>${esc(q.l)}</span><span class="t"><i class="neg" style="width:${q.e<0?w:0}%"></i><i class="mid"></i><i class="pos" style="width:${q.e>0?w:0}%"></i></span></div>`}).join('')}
+$('#wctl').addEventListener('input',win);win();
+
+/* ---------- Monte Carlo ---------- */
+const ACT=[[4,6,10],[6,8,13],[30,40,62],[8,10,16],[4,5,8],[8,10,12],[2,3,4]],RSK=[[.35,4],[.3,7],[.4,3]];
+$('#mctl').innerHTML=`<div class="ctl"><label for="m_q">Quoted days</label><input type="range" id="m_q" min="70" max="120" value="95"><output id="o_q"></output></div><div class="ctl"><label for="m_u">Uncertainty</label><input type="range" id="m_u" min="50" max="200" value="100"><output id="o_u"></output></div><div class="ctl"><label for="m_r">Risk level</label><input type="range" id="m_r" min="0" max="200" value="100"><output id="o_r"></output></div>`;
+function seed(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gam(k,r){if(k<1)return gam(k+1,r)*Math.pow(r(),1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{const u=1-r(),w=r();x=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w);v=1+c*x}while(v<=0);v=v*v*v;const u=r();if(u<1-.0331*x**4)return d*v;if(Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}}
+function pert(o,m,p,r){const a=1+4*(m-o)/(p-o),b=1+4*(p-m)/(p-o),x=gam(a,r),y=gam(b,r);return o+(p-o)*x/(x+y)}
+function mc(){const q=+$('#m_q').value,u=+$('#m_u').value/100,rl=+$('#m_r').value/100;$('#o_q').textContent=q;$('#o_u').textContent='×'+u.toFixed(1);$('#o_r').textContent='×'+rl.toFixed(1);
+  const r=seed(7),Nn=10000,out=new Float64Array(Nn);for(let i=0;i<Nn;i++){let t=0;for(const a of ACT){const m=a[1],o=m-(m-a[0])*u,p=m+(a[2]-m)*u;t+=pert(o,m,p,r)}for(const k of RSK)if(r()<Math.min(.95,k[0]*rl))t+=k[1]*(.7+.6*r());out[i]=t}
+  const s=Array.from(out).sort((a,b)=>a-b),pw=s.filter(v=>v<=q).length/Nn,p80=s[Math.floor(.8*Nn)],p50=s[Math.floor(.5*Nn)];
+  $('#pw').textContent=Math.round(pw*100)+'%';$('#pw').style.color=pw>=.8?'#6CC3BE':pw>=.6?'#D9A441':'#E8735F';
+  $('#pwt').textContent=`chance the work fits ${q} days · P50 ${p50.toFixed(1)} · P80 ${p80.toFixed(1)}`;
+  const sv=$('#hist'),Wd=sv.clientWidth||500,H=sv.clientHeight||220,lo=s[0],hi=s[Nn-1],B=Wd<420?24:40,bins=new Array(B).fill(0),bw=(hi-lo)/B||1;s.forEach(v=>bins[Math.min(B-1,Math.floor((v-lo)/bw))]++);
+  const mx=Math.max(...bins),X=v=>(v-lo)/(hi-lo)*Wd,bp=Wd/B;let h='';
+  bins.forEach((c,i)=>{const hh=c/mx*(H-30),x0=lo+i*bw,ok=x0+bw/2<=q;h+=`<rect x="${(i*bp+1).toFixed(1)}" y="${(H-22-hh).toFixed(1)}" width="${Math.max(bp-2,1).toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${ok?'#3FA19C':'#E8735F'}" opacity=".85"/>`});
+  const xq=Math.max(0,Math.min(Wd,X(q)));h+=`<line x1="${xq}" x2="${xq}" y1="4" y2="${H-22}" stroke="#fff" stroke-width="2"/><text x="${Math.min(Wd-4,Math.max(4,xq+6))}" y="16" fill="#fff" font-size="12" text-anchor="${xq>Wd-90?'end':'start'}" font-family="Calibri,Arial">quote ${q} d</text><text x="0" y="${H-4}" fill="#B9AFA9" font-size="12" font-family="Calibri,Arial">${lo.toFixed(0)} d</text><text x="${Wd}" y="${H-4}" fill="#B9AFA9" font-size="12" text-anchor="end" font-family="Calibri,Arial">${hi.toFixed(0)} d</text>`;
+  sv.innerHTML=h}
+let mt=null;$('#mctl').addEventListener('input',()=>{clearTimeout(mt);mt=setTimeout(mc,60)});const ro=new ResizeObserver(()=>mc());ro.observe($('#hist'));
+
+/* ---------- shared model start ---------- */
+let nInit=null;
+function initN(){if(!nInit)nInit=(async()=>{const N=window.PS_NLP;if(!N)throw new Error('engine unavailable');if(!window.ort)await loadScript('/lib/ai/ort.wasm.min.js');const ok=await N.init({base:'/lib/ai/',wasmPaths:'/lib/ai/'});if(!ok)throw new Error(N.error||'init');return true})().catch(e=>{nInit=null;throw e});return nInit}
+async function boot(dot,st,label){const t0=performance.now();$(dot).className='dot busy';$(st).textContent='Loading the neural network…';
+  try{await initN();$(dot).className='dot ok';$(st).textContent=label+' · ready in '+((performance.now()-t0)/1000).toFixed(1)+' s';return true}
+  catch(e){$(dot).className='dot';$(st).textContent='The model could not load here: '+e.message;return false}}
+const STOP=new Set('the and for with that this are will shall must our your from into any all per not who what when how does have has been can may which their them they its out about there'.split(' '));
+const stems=t=>String(t).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.slice(0,5));
+
+/* ---------- spot the trap ---------- */
+const TRAPS=[
+ ['Unlimited liability','hi',['The supplier\'s liability shall be unlimited.','There is no cap on the supplier\'s total liability under the contract.'],'Uncapped liability can exceed the value of the whole deal.','Will the Customer accept liability capped at 100% of the contract value, excluding indirect loss?','Propose a cap at 100–150% of contract value; exclude indirect and consequential loss.',15,40],
+ ['Penalties for delay','hi',['Liquidated damages apply for each week of delay.','Service credits or penalties are payable if go-live is late.'],'Delay penalties turn schedule risk into direct financial loss.','Are delay penalties limited to delays within the supplier\'s control, and capped?','Cap the total at 5–10%; exclude customer-caused and third-party delays; agree relief events.',30,12],
+ ['Fixed price, open scope','hi',['The price is fixed and includes everything needed, whether or not described.','The fixed price covers all work necessary to deliver the solution.'],'You carry the cost of every unknown in a fixed price.','Can scope be fixed to the sizing in our assumptions, with change control for anything beyond it?','Quote against stated assumptions and quantities; add a change-control clause.',40,15],
+ ['Acceptance at customer\'s discretion','md',['Acceptance is at the sole discretion of the customer.','The customer may withhold acceptance for any reason.'],'Without objective criteria, sign-off and payment can be delayed indefinitely.','What objective acceptance criteria and test period will apply? Is acceptance deemed after N days?','Define acceptance tests, a fixed review period and deemed acceptance.',35,6],
+ ['Slow or back-loaded payment','md',['Payment is made only after final acceptance of the whole programme.','Invoices are payable 90 days after acceptance.'],'You fund the project for months, which hurts cash flow and margin.','Can payment follow milestones, at 30 days from invoice?','Propose milestone payments, including a mobilisation payment.',50,3],
+ ['IP transfers to the customer','md',['All intellectual property including pre-existing tools transfers to the customer.','The supplier assigns all rights in its accelerators and materials.'],'You lose the accelerators and tools you reuse on every bid.','Can we keep our pre-existing IP and grant a licence for its use?','Retain background IP; licence it; assign only bespoke deliverables.',25,4],
+ ['Key personnel lock-in','md',['Named key personnel may not be replaced without consent.','A fee applies for each change of key staff.'],'Staff lock-in and change fees reduce delivery flexibility.','Can key personnel be limited to two roles, with substitution allowed for reasons outside our control?','Limit named roles; allow like-for-like substitution.',30,3],
+ ['Responsible for others\' delays','hi',['The supplier is responsible for delays caused by the customer\'s other vendors.','The supplier bears the risk of third-party dependencies.'],'You carry risk that you cannot control.','Will customer and third-party dependencies be listed, with relief when they slip?','List dependencies in the SOW, with relief events and time extensions.',35,10],
+ ['Aggressive SLA and service credits','md',['Availability of 99.99% is required with service credits.','Service credits of up to 30% of monthly fees apply.'],'Very high availability needs extra architecture and puts run revenue at risk.','Which services need 99.99%, and can credits be capped at 10% of monthly fees?','Tier the SLAs; cap credits; price the extra resilience.',30,5],
+ ['Termination for convenience','md',['The customer may terminate for convenience at any time without compensation.','The contract can be ended early with no payment for work in progress.'],'Work in progress and committed costs may never be paid.','Will work done and committed costs be paid on termination for convenience?','Add termination fees covering work in progress and demobilisation.',10,8],
+ ['Open-ended "best endeavours" scope','md',['The supplier shall complete any additional reasonable requests at no extra cost.','Including but not limited to any other activities required.'],'Vague wording invites scope creep at your cost.','Can additional requests go through change control, with an agreed rate card?','Replace with a defined scope plus change control and a rate card.',45,8],
+ ['Long free warranty','md',['A 24-month warranty applies during which all defects are fixed free of charge.','The supplier must fix all defects at no cost for two years.'],'A long free warranty is unpaid support effort.','Can the warranty be 90 days, with support after that under an AMS contract?','Offer a 90-day warranty; price extended support separately.',40,4],
+ ['Data residency limits offshore work','md',['All data must remain in the country and may not be accessed from offshore.','No offshore access to customer data is permitted.'],'Blocks offshore delivery, so the rate mix and the price change.','Can offshore teams work on masked or non-production data?','Price onshore-only work separately; propose data masking for offshore.',50,6]];
+const NEUT=['The supplier shall provide a weekly status report.','The bank operates five environments.','Proposals must be submitted through the procurement portal.','The platform hosts thirty applications.','Training will be delivered as workshops.'];
+const CL=['The Supplier\'s total liability under this Agreement shall be unlimited.','Liquidated damages of 1% of the contract value per week of delay shall apply, up to 15%.','The price is fixed and shall include all work necessary to deliver the solution, whether or not described in this RFP.','Acceptance of each deliverable shall be at the sole discretion of the Bank.','Payment will be made 90 days after final acceptance of the whole programme.','All intellectual property, including the Supplier\'s pre-existing tools, shall transfer to the Customer.','Named key personnel may not be replaced without consent; each unapproved change incurs a fee of £10,000.','The Supplier is responsible for any delay, including delays caused by the Customer\'s other third-party vendors.','Service availability of 99.99% is required, with service credits of up to 30% of monthly fees.','The Customer may terminate for convenience at any time with no compensation for work in progress.','The Supplier shall use best endeavours to complete any additional reasonable requests at no extra cost.','A 24-month warranty period applies, during which all defects must be fixed free of charge.','All customer data must remain in the UK and may not be accessed from offshore locations.','The Supplier shall provide a weekly status report to the programme board.'];
+let TCL=[],tv=null,nv=null;
+function tdeal(){TCL=CL.slice().sort(()=>Math.random()-.5).slice(0,5);$('#tchips').innerHTML=TCL.map((e,i)=>`<button class="chip" data-i="${i}">${esc(e.length>60?e.slice(0,58)+'…':e)}</button>`).join('')}
+tdeal();$('#tmore').addEventListener('click',tdeal);
+$('#tchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#tsent').value=TCL[+b.dataset.i];tcheck()});
+async function tcheck(){const s=$('#tsent').value.trim();if(!s)return;$('#tgo').disabled=true;
+  if(!tv){if(!(await boot('#tdot','#tst','Neural network ready on this device'))){$('#tgo').disabled=false;return}
+    const N=window.PS_NLP;tv=await N.embed(TRAPS.flatMap(t=>t[2]));nv=await N.embed(NEUT)}
+  const N=window.PS_NLP,t0=performance.now(),v=await N.embed(s),ms=performance.now()-t0;let k=0;
+  const sc=TRAPS.map(t=>{let m=-1;t[2].forEach(()=>{m=Math.max(m,N.cos(v,tv[k++]))});return{t,s:m}}).sort((a,b)=>b.s-a.s);
+  const ns=Math.max(...nv.map(x=>N.cos(v,x))),top=sc[0],est=400;
+  const ok=top.s<0.42||ns>top.s+0.03;
+  let h=`<h3>Risk read-out</h3><p class="note">Compared with ${TRAPS.length} trap patterns in ${ms<1?'under 1':ms.toFixed(0)} ms</p>`;
+  if(ok)h+=`<div class="trap ok"><span class="sev ok">No trap found</span><h3>Looks like a normal clause</h3><p class="note" style="margin:0">Closest pattern: ${esc(top.t[0])} (${Math.round(top.s*100)}% match), too weak to flag.</p></div>`;
+  else{const t=top.t,imp=Math.round(est*t[7]/100),emv=(t[6]/100*imp).toFixed(1);
+    h+=`<div class="trap ${t[1]}"><span class="sev ${t[1]}">${t[1]==='hi'?'High risk':'Medium risk'} · ${Math.round(top.s*100)}% match</span><h3>${esc(t[0])}</h3><div style="font-size:15px">${esc(t[3])}</div>
+    <div class="tgrid"><div><small>Clarification to raise</small>${esc(t[4])}</div><div><small>Negotiation position</small>${esc(t[5])}</div></div>
+    <div class="price"><span>Priced risk on a ${est}-day bid</span><span><b>${t[6]}%</b> chance</span><span>× <b>${imp} d</b> impact</span><span>= <b>${emv} d</b> reserve</span></div></div>`}
+  h+='<div style="margin-top:12px">'+sc.slice(ok?0:1,ok?3:4).map(r=>`<div class="row"><div>${esc(r.t[0])}<div class="bar"><i style="width:${Math.max(4,Math.round(r.s*100))}%"></i></div></div><b class="v">${Math.round(r.s*100)}%</b></div>`).join('')+'</div>';
+  $('#tout').innerHTML=h;$('#tgo').disabled=false}
+$('#tgo').addEventListener('click',tcheck);
+
+/* ---------- ask the RFP ---------- */
+const DOC=[['1.1','Harbour Point Insurance invites proposals to move its policy administration platform to the cloud.'],['1.2','Proposals must be submitted by 5pm on 12 March 2027 through the procurement portal.'],['2.1','The current estate has 14 WebLogic domains and 46 integrations with brokers and payment providers.'],['2.2','Twenty-two of the integrations are file-based and run overnight.'],['3.1','Penetration testing will be carried out by Harbour Point\'s own security team; the supplier must fix any findings within ten working days.'],['3.2','Business change management and staff communications are handled by the Harbour Point transformation office and are out of scope.'],['4.1','Go-live is required before 30 September 2027, when the data-centre lease ends.'],['4.2','If go-live is delayed for reasons within the supplier\'s control, service credits of 2% of the contract value per week apply.'],['5.1','The supplier shall provide eight weeks of hypercare after go-live, with on-site support for the first two weeks.'],['5.2','Training is required for 40 operations staff, delivered as four workshops.'],['6.1','Delivery must be priced as a fixed price, with run costs shown separately for three years.']];
+const QS=['Who handles change management?','Is penetration testing our job?','What happens if we go live late?','When is the bid due?','How many integrations are there?','How much hypercare is expected?','How should we price it?','Is there a hard deadline for go-live?'];
+let dvv=null,QD=[];
+function drawDoc(hl){$('#doc').innerHTML='<h4>Harbour Point Insurance · RFP extract (made-up customer)</h4>'+DOC.map((d,i)=>{const x=hl&&hl.find(h=>h.i===i);return`<p id="d${i}" class="${x?x.c:''}">${x?`<span class="sc">${x.p}%</span>`:''}<b>${d[0]}</b> ${esc(d[1])}</p>`}).join('')}
+drawDoc();
+function qdeal(){QD=QS.slice().sort(()=>Math.random()-.5).slice(0,5);$('#qchips').innerHTML=QD.map((q,i)=>`<button class="chip" data-i="${i}">${esc(q)}</button>`).join('')}
+qdeal();
+$('#qchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('#q').value=QD[+b.dataset.i];ask()});
+async function ask(){const q=$('#q').value.trim();if(!q)return;$('#qgo').disabled=true;
+  if(!dvv){if(!(await boot('#qdot','#qst','Neural network ready on this device'))){$('#qgo').disabled=false;return}dvv=await window.PS_NLP.embed(DOC.map(d=>d[1]))}
+  const N=window.PS_NLP,v=await N.embed(q),qx=q.replace(/\blate\b/gi,'late delayed').replace(/\bdue\b/gi,'due submitted').replace(/\bhow many\b/gi,'how many number total'),qs=stems(qx);
+  const r=DOC.map((d,i)=>{const ds=stems(d[1]),ov=qs.length?qs.filter(w=>ds.includes(w)).length/qs.length:0;return{i,s:.75*N.cos(v,dvv[i])+.25*ov}}).sort((a,b)=>b.s-a.s);
+  const hl=[{i:r[0].i,c:'h1',p:Math.round(r[0].s*100)}];if(r[1].s>=r[0].s-.08)hl.push({i:r[1].i,c:'h2',p:Math.round(r[1].s*100)});
+  drawDoc(hl);const el=$('#d'+r[0].i);if(el)$('#doc').scrollTo({top:el.offsetTop-60,behavior:reduce?'auto':'smooth'});
+  const d=DOC[r[0].i],d2=hl[1]?DOC[r[1].i]:null;$('#qans').innerHTML=r[0].s<0.3?'<div class="a1">The RFP does not seem to answer this. It would become a clarification question.</div>':`<div class="a1"><small class="note" style="margin:0">Best answer · section ${d[0]} · ${Math.round(r[0].s*100)}% match</small><div style="margin-top:4px"><b>“${esc(d[1])}”</b></div>${d2?`<div class="note" style="margin-top:8px">Also relevant · section ${d2[0]}: “${esc(d2[1])}”</div>`:''}</div>`;
+  $('#qgo').disabled=false}
+$('#qgo').addEventListener('click',ask);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')ask()});
+
+/* ---------- time back ---------- */
+const TK=[['Read and understand the RFP',6,1.5],['Pull out every sizing number',4,.5],['Write clarification questions',3,.5],['Find the commercial traps',3,.5],['Build the estimate',10,2],['Price the risks',3,.5],['Compliance matrix',5,1.5],['First draft of the proposal',8,3]];
+$('#tbrows').innerHTML=TK.map((t,i)=>`<div class="tbr"><span>${esc(t[0])}</span><input type="number" min="0" step="0.5" id="tk${i}" value="${t[1]}" aria-label="Manual hours: ${esc(t[0])}"><div class="tbar"><i class="m" id="bm${i}"></i><i class="a" id="ba${i}"></i></div><span class="ai" id="ta${i}">${t[2]} h</span></div>`).join('');
+function tcalc(){const man=TK.map((t,i)=>Math.max(0,+$('#tk'+i).value||0)),mx=Math.max(1,...man),ai=TK.map((t,i)=>Math.min(t[2],man[i]));
+  TK.forEach((t,i)=>{$('#bm'+i).style.width=(man[i]/mx*100)+'%';$('#ba'+i).style.width=(ai[i]/mx*100)+'%';$('#ta'+i).textContent=ai[i]+' h'});
+  const M=man.reduce((a,b)=>a+b,0),Aa=ai.reduce((a,b)=>a+b,0),n=+$('#bids').value,saved=(M-Aa)*n;$('#obids').textContent=n;
+  $('#tsum').innerHTML=`<div><b>${M.toFixed(1)} h → ${Aa.toFixed(1)} h</b><span>per bid, manual vs checking the AI's work</span></div><div class="hl"><b>${Math.round(saved).toLocaleString('en-GB')} h</b><span>back per year across ${n} bids</span></div><div><b>${(saved/1600).toFixed(1)}</b><span>people's worth of time (1,600 working hours each)</span></div>`}
+$('#tbrows').addEventListener('input',tcalc);$('#bids').addEventListener('input',tcalc);tcalc();
+}
+</script>
+</body>
+</html>
