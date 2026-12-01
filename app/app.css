@@ -447,3 +447,8 @@ header.top .kpi-chip{white-space:nowrap}
 .side a.step.sidelink{text-decoration:none;color:inherit}
 @media (max-width:1100px){.stiles,.tools{grid-template-columns:1fr 1fr}.hero-ai{display:none}}
 @media (max-width:700px){.stiles,.tools{grid-template-columns:1fr}}
+/* leadership report entry */
+.rptcard{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#FFF6F3,#fff);border-color:#F1C9C0}
+.rptcard div{display:flex;flex-direction:column;gap:2px}
+.rptcard .rpic{flex:none;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#C74634;color:#fff}
+.btn.rptbtn{border-color:#C74634;color:#C74634;font-weight:700}
