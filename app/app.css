@@ -319,3 +319,12 @@ main{background:radial-gradient(900px 300px at 100% 0,rgba(199,70,52,.05),transp
 .mcard dd{margin:0}
 .autostrip{padding-top:14px;padding-bottom:14px}
 @media (max-width:1100px){.raigrid{grid-template-columns:1fr}}
+
+/* header: never push Sign out off-screen */
+header.top .brand,header.top .kpi-chip,header.top .userchip{flex:none}
+header.top .opp{flex:1 1 auto;min-width:0}
+header.top .spacer{flex:0 0 8px}
+header.top .kpi-chip{white-space:nowrap}
+@media (max-width:1180px){header.top .opp{display:none}header.top .spacer{flex:1}}
+@media (max-width:860px){header.top .kpi-chip,header.top .userchip .who{display:none}}
+.side .sideout{margin:18px 12px 24px;width:calc(100% - 24px);justify-content:center}
